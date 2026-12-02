@@ -45,9 +45,16 @@ namespace CompanionScan.UI
                 case ControllerButton.Grip:
                     return OVRInput.GetDown(OVRInput.Button.PrimaryHandTrigger) ||
                            OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger);
+                case ControllerButton.Positioning:
+                    return OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick, OVRInput.Controller.RTouch);
+                case ControllerButton.Account:
+                    return OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick, OVRInput.Controller.LTouch);
                 default:
                     return false;
             }
         }
+
+        protected override Vector2 GetPositioningAxis() =>
+            OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick, OVRInput.Controller.RTouch);
     }
 }

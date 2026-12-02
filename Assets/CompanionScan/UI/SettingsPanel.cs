@@ -6,15 +6,16 @@ using UnityEngine;
 namespace CompanionScan.UI
 {
     /// <summary>
-    /// In-headset settings: the CV server, the privacy policy, the open-source licences and the
-    /// agreement to send camera snapshots.
+    /// In-headset settings: the CV server, Companion Intelligence sign-in, the privacy policy,
+    /// the open-source licences and the agreement to send camera snapshots.
     ///
     /// Opens automatically on first run (no server URL configured) and with the
     /// left controller Menu button. While it is open, <see cref="XRControllerInput"/>
     /// routes A to <see cref="EditUrl"/> (Horizon OS system keyboard), X to
     /// <see cref="EditToken"/>, B to <see cref="Apply"/>, Y to <see cref="OpenPrivacyPolicy"/>,
     /// either trigger to <see cref="ShowLicenses"/> and either grip to
-    /// <see cref="WithdrawCaptureConsent"/>; capture controls are suspended.
+    /// <see cref="WithdrawCaptureConsent"/>, and the secondary thumbstick signs in or out of
+    /// the Companion Intelligence account; capture controls are suspended.
     ///
     /// The camera notice (<see cref="CaptureConsentPanel"/>) and the licences view
     /// (<see cref="LicensesPanel"/>) are added next to this component at run time. The notice
@@ -48,13 +49,15 @@ namespace CompanionScan.UI
         [SerializeField] private Color errorColor = new(1f, 0.45f, 0.4f, 1f);
 
         private const float PanelWidth = 700f;
-        private const float PanelHeight = 490f;
+        private const float PanelHeight = 600f;
         private const string Hint = "A  URL     X  API token     B  save     Menu  close";
         private const string MoreHint = "Y  privacy policy     Trigger  licences     Grip  withdraw";
+        private const string AccountHint = "Left stick  Companion Intelligence sign in / out";
 
         private HeadsetPanel _panel;
         private TMP_Text _urlText;
         private TMP_Text _tokenText;
+        private TMP_Text _accountText;
         private TMP_Text _statusText;
         private TMP_Text _consentText;
         private TouchScreenKeyboard _keyboard;
@@ -62,6 +65,7 @@ namespace CompanionScan.UI
         private string _draftUrl = string.Empty;
         private bool _statusIsError;
         private bool _isOpen;
+        private CompanionAccountSession _account;
 
         /// <summary>Most recently enabled panel (the scene normally has one).</summary>
         public static SettingsPanel Active { get; private set; }
@@ -100,6 +104,14 @@ namespace CompanionScan.UI
                 {
                     gameObject.AddComponent<LicensesPanel>();
                 }
+
+                _account = GetComponent<CompanionAccountSession>();
+                if (_account == null)
+                {
+                    _account = gameObject.AddComponent<CompanionAccountSession>();
+                }
+
+                _account.StatusChanged += RefreshAccountStatus;
             }
         }
 
@@ -120,6 +132,11 @@ namespace CompanionScan.UI
 
         private void OnDestroy()
         {
+            if (_account != null)
+            {
+                _account.StatusChanged -= RefreshAccountStatus;
+            }
+
             _panel?.Destroy();
         }
 
@@ -275,6 +292,32 @@ namespace CompanionScan.UI
 
             config.SaveApiTokenOverride(token);
             SetStatus(config.HasApiToken ? "API token saved." : "API token removed.", false);
+        }
+
+        /// <summary>Secondary thumbstick: sign in, or sign out when already signed in.</summary>
+        public void ToggleCompanionAccount()
+        {
+            if (_account == null)
+            {
+                _account = GetComponent<CompanionAccountSession>();
+            }
+
+            if (_account == null)
+            {
+                SetStatus("Companion account sign-in is unavailable.", true);
+                return;
+            }
+
+            _account.ToggleSignIn();
+            RefreshAccountStatus();
+        }
+
+        private void RefreshAccountStatus()
+        {
+            if (_accountText != null)
+            {
+                _accountText.text = _account != null ? _account.Status : "Companion Intelligence: unavailable";
+            }
         }
 
         /// <summary>A button: edit the URL with the system keyboard.</summary>
@@ -472,6 +515,8 @@ namespace CompanionScan.UI
                     : "<color=#9AA0B4>API token: not set (X)</color>";
             }
 
+            RefreshAccountStatus();
+
             if (_statusText != null)
             {
                 _statusText.text = StatusMessage;
@@ -517,12 +562,15 @@ namespace CompanionScan.UI
             _panel.AddText("Title", "Settings", 40f, 52f, FontStyles.Bold, textColor);
             _urlText = _panel.AddText("Url", string.Empty, 32f, 44f, FontStyles.Normal, textColor);
             _tokenText = _panel.AddText("Token", string.Empty, 28f, 40f, FontStyles.Normal, textColor);
+            _accountText = _panel.AddText("CompanionAccount", string.Empty, 25f, 42f, FontStyles.Normal, textColor,
+                richText: false);
             _statusText = _panel.AddText("Status", string.Empty, 24f, 64f, FontStyles.Normal, textColor, wrap: true);
             _consentText = _panel.AddText("CaptureConsent", string.Empty, 24f, 34f, FontStyles.Normal, textColor);
             _panel.AddText("PrivacyPolicy", "Privacy policy: " + PrivacyPolicy.DisplayUrl, 24f, 34f, FontStyles.Normal,
                 textColor, richText: false);
             _panel.AddText("Hint", Hint, 24f, 34f, FontStyles.Normal, textColor);
             _panel.AddText("MoreHint", MoreHint, 24f, 34f, FontStyles.Normal, textColor);
+            _panel.AddText("AccountHint", AccountHint, 24f, 34f, FontStyles.Normal, textColor);
 
             RefreshPanel();
         }

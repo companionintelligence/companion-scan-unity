@@ -19,7 +19,10 @@ namespace CompanionScan.UI
     ///   While the settings panel is open, A edits the server URL, X the server's
     ///   API token, B saves, Y opens the privacy policy, either trigger shows the
     ///   open-source licences and either grip withdraws the agreement to send camera
-    ///   snapshots; the capture controls above are suspended.
+    ///   snapshots, and the left thumbstick signs in or out of a Companion account;
+    ///   the capture controls above are suspended.
+    /// Right thumbstick click -> open positioning. Inside positioning, the right stick moves
+    ///   the crosshair, X/B nudge it left/right, A saves the point, Y edits the address and Menu closes.
     /// While the open-source licences are shown, A / X turn the page, B / Y change the
     ///   document and Menu goes back to the settings.
     /// While the camera notice is shown (before snapshots first go to a server), A agrees and
@@ -71,6 +74,9 @@ namespace CompanionScan.UI
         /// <summary>One frame of input: what <c>Update</c> does, callable from a test.</summary>
         public void Tick()
         {
+            if (HandlePositioningInput())
+                return;
+
             if (HandleLicensesInput())
                 return;
 
@@ -121,6 +127,54 @@ namespace CompanionScan.UI
         }
 
         /// <summary>
+        /// The right thumbstick opens positioning. While it is open, thumbstick direction moves
+        /// the crosshair, X / B nudge it, A saves the point, Y edits the address, and Menu closes it.
+        /// </summary>
+        private bool HandlePositioningInput()
+        {
+            var positioning = PositioningPanel.Active;
+            if (positioning != null && positioning.IsOpen)
+            {
+                if (GetDown(ControllerButton.Menu))
+                    positioning.Close();
+                else if (GetDown(ControllerButton.X))
+                    positioning.NudgePointLeft();
+                else if (GetDown(ControllerButton.B))
+                    positioning.NudgePointRight();
+                else if (GetDown(ControllerButton.A))
+                    positioning.SavePoint();
+                else if (GetDown(ControllerButton.Y))
+                    positioning.EditAddress();
+                else
+                    positioning.MoveCrosshair(GetPositioningAxis(), Time.unscaledDeltaTime);
+
+                return true;
+            }
+
+            if (!GetDown(ControllerButton.Positioning))
+                return false;
+
+            if (settingsPanel == null)
+                settingsPanel = SettingsPanel.Active;
+            if (settingsPanel != null && settingsPanel.IsOpen)
+                settingsPanel.Close();
+
+            if (positioning != null)
+            {
+                positioning.Open();
+            }
+            else
+            {
+                Debug.LogWarning("[ControllerInput] PositioningPanel is not available.");
+            }
+
+            return true;
+        }
+
+        /// <summary>Analog navigation axis for a panel that supports map positioning.</summary>
+        protected virtual Vector2 GetPositioningAxis() => Vector2.zero;
+
+        /// <summary>
         /// Menu toggles the settings panel (opening it closes the camera notice); while it is open,
         /// A edits the URL, X the API token, B saves, Y opens the privacy policy, a trigger shows the
         /// licences and a grip withdraws the agreement to send snapshots. Returns true when the panel
@@ -156,6 +210,9 @@ namespace CompanionScan.UI
 
             if (GetDown(ControllerButton.Trigger))
                 settingsPanel.ShowLicenses();
+
+            if (GetDown(ControllerButton.Account))
+                settingsPanel.ToggleCompanionAccount();
 
             return true;
         }

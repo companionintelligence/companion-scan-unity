@@ -77,6 +77,19 @@ namespace CompanionScan.UI
             return tmp;
         }
 
+        /// <summary>Adds a centered content row for a graphic such as a minimap.</summary>
+        public RectTransform AddContentSlot(string name, float height)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(_layout, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(_width - 2f * Inset, height);
+            var layout = go.AddComponent<LayoutElement>();
+            layout.preferredHeight = height;
+            layout.flexibleHeight = 0f;
+            return rect;
+        }
+
         public void Show()
         {
             PlaceInFrontOfViewer();
