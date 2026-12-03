@@ -232,6 +232,30 @@ namespace CompanionScan.Export
                 ["floorplan"] = ToArray(floorPolygon)
             };
 
+            // The address is user-entered metadata. It is intentionally included with the map export,
+            // and the positioning panel tells the user that exports contain it.
+            var address = LocationMetadata.Address;
+            var location = new JObject();
+            if (!string.IsNullOrWhiteSpace(address))
+            {
+                cvMapping["address"] = address;
+                extras["address"] = address;
+                location["address"] = address;
+            }
+
+            if (LocationMetadata.HasPosition)
+            {
+                var point = LocationMetadata.PositionXZ;
+                location["position_xz"] = new JArray(point.x, point.y);
+                location["position_units"] = "meters";
+            }
+
+            if (location.Count > 0)
+            {
+                cvMapping["location"] = location.DeepClone();
+                extras["location"] = location;
+            }
+
             var pinArray = new JArray();
             for (int i = 0; i < pins.Count; i++)
             {

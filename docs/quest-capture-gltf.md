@@ -415,6 +415,11 @@ It also injects a JSON blob into the root `extras` with unified pin data from bo
     },
     "boundary": [[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],
     "floorplan": [[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],
+    "location": {
+      "address": "10 Example Street",
+      "position_xz": [0.5, 1.2],
+      "position_units": "meters"
+    },
     "pins": [
       {
         "label": "couch",
@@ -474,6 +479,11 @@ It also injects a JSON blob into the root `extras` with unified pin data from bo
   }
 }
 ```
+
+`location` is optional. The Quest positioning panel moves a white crosshair over the room minimap; **A**
+saves its XZ point, and **Y** enters an address. The point and address are mirrored in root extras for
+simple consumers. The address is local metadata until the map is exported; exports and configured uploads
+include it, so leave the field blank when the address should not accompany the map.
 
 The `pins` array contains entries from **both** systems.  Use the `source` field to distinguish `"CvServer"` vs `"MetaScene"` pins.  The `meta_scene` block contains the full raw anchor data for downstream processing.
 

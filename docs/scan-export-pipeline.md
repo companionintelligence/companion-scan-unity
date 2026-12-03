@@ -53,7 +53,9 @@ see [`web/README.md`](../web/README.md).
 
 ### Step 3: Extras Injection
 
-- `cv_mapping` includes pins, boundary, floorplan, and snapshot metadata.
+- `cv_mapping` includes pins, boundary, floorplan, snapshot metadata, and optional user-entered location data.
+- The positioning panel's saved crosshair is exported as `location.position_xz` in room coordinates (metres).
+  An optional address is stored locally and exported alongside that point; uploads include the same extras.
 - `meta_scene` includes all Scene Model anchor data.
 - `snapshots` include JPEG paths and frustum metadata.
 

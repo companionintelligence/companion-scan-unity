@@ -25,7 +25,13 @@ namespace CompanionScan.UI
         Trigger,
 
         /// <summary>The grip (hand) trigger on either hand.</summary>
-        Grip
+        Grip,
+
+        /// <summary>Primary controller thumbstick click; opens the positioning panel.</summary>
+        Positioning,
+
+        /// <summary>Secondary controller thumbstick click; starts or ends account sign-in.</summary>
+        Account
     }
 
     /// <summary>

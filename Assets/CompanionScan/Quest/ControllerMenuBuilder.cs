@@ -68,6 +68,8 @@ namespace CompanionScan.UI
             ("Y_Circle", new Color(0.1f, 0.85f, 0.25f, 1f),  "SAVE+EXPORT", new Vector3(-0.009f, 0.003f, -0.035f)),
         };
 
+        private static readonly Color StickColor = new(0.35f, 0.75f, 1f, 1f);
+
         // Trigger indicators (shared color â€” orange)
         private static readonly Color TriggerColor = new(1f, 0.55f, 0.1f, 1f);
 
@@ -145,6 +147,7 @@ namespace CompanionScan.UI
             var labelR    = FindAnyObjectByType<LabelRenderer>();
             var captionP  = FindAnyObjectByType<CaptionPanel>();
             var pinMgr    = FindAnyObjectByType<SpatialPinManager>();
+            var boundaryProvider = FindAnyObjectByType<BoundaryProvider>();
             var snapStore = FindAnyObjectByType<SnapshotFrameStore>();
             var frustumViz = FindAnyObjectByType<SnapshotFrustumVisualizer>();
             if (snapStore == null)
@@ -175,6 +178,13 @@ namespace CompanionScan.UI
             SetField(_menuUI, "pinManager",   pinMgr);
             SetField(_menuUI, "frustumVisualizer", frustumViz);
 
+            var positioning = rootGO.GetComponent<PositioningPanel>();
+            if (positioning == null)
+            {
+                positioning = rootGO.AddComponent<PositioningPanel>();
+            }
+            positioning.SetSources(boundaryProvider, pinMgr);
+
             if (bboxR != null)
             {
                 var previewAnchor = leftAnchor != null ? leftAnchor : Camera.main?.transform;
@@ -200,6 +210,8 @@ namespace CompanionScan.UI
                     SpawnIndicator(rightAnchor, b.name, b.color, b.label, b.pos, true);
                 SpawnIndicator(rightAnchor, "RTrigger_Circle", TriggerColor, "DISPLAY",
                     new Vector3(0f, -0.005f, 0.02f), true);
+                SpawnIndicator(rightAnchor, "RStick_Circle", StickColor, "MAP",
+                    new Vector3(0.009f, 0.003f, -0.005f), true);
             }
 
             if (leftAnchor != null)
@@ -208,6 +220,8 @@ namespace CompanionScan.UI
                     SpawnIndicator(leftAnchor, b.name, b.color, b.label, b.pos, false);
                 SpawnIndicator(leftAnchor, "LTrigger_Circle", TriggerColor, "DISPLAY",
                     new Vector3(0f, -0.005f, 0.02f), false);
+                SpawnIndicator(leftAnchor, "LStick_Circle", StickColor, "ACCOUNT",
+                    new Vector3(-0.009f, 0.003f, -0.005f), false);
             }
 
             // 5. Wire XRControllerInput
@@ -378,6 +392,8 @@ namespace CompanionScan.UI
                     SpawnIndicator(rightAnchor, b.name, b.color, b.label, b.pos, true);
                 SpawnIndicator(rightAnchor, "RTrigger_Circle", TriggerColor, "DISPLAY",
                     new Vector3(0f, -0.005f, 0.02f), true);
+                SpawnIndicator(rightAnchor, "RStick_Circle", StickColor, "MAP",
+                    new Vector3(0.009f, 0.003f, -0.005f), true);
             }
             if (leftAnchor != null)
             {
@@ -385,6 +401,8 @@ namespace CompanionScan.UI
                     SpawnIndicator(leftAnchor, b.name, b.color, b.label, b.pos, false);
                 SpawnIndicator(leftAnchor, "LTrigger_Circle", TriggerColor, "DISPLAY",
                     new Vector3(0f, -0.005f, 0.02f), false);
+                SpawnIndicator(leftAnchor, "LStick_Circle", StickColor, "ACCOUNT",
+                    new Vector3(-0.009f, 0.003f, -0.005f), false);
             }
 
             if (leftAnchor != null)
