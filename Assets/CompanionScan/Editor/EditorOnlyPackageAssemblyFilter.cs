@@ -32,6 +32,9 @@ namespace CompanionScan.Editor
         /// </summary>
         public static readonly string[] ExcludedAssemblyNames = { "MCPForUnity" };
 
+        // Either separator on every host: System.IO.Path takes '\' for one only on Windows.
+        private static readonly char[] PathSeparators = { '/', '\\' };
+
         public int callbackOrder => 0;
 
         public string[] OnFilterAssemblies(BuildOptions buildOptions, string[] assemblies)
@@ -65,7 +68,8 @@ namespace CompanionScan.Editor
                 return false;
             }
 
-            var name = Path.GetFileNameWithoutExtension(assemblyPath);
+            var file = assemblyPath.Substring(assemblyPath.LastIndexOfAny(PathSeparators) + 1);
+            var name = Path.GetFileNameWithoutExtension(file);
             return ExcludedAssemblyNames.Any(excluded =>
                 name.Equals(excluded, StringComparison.OrdinalIgnoreCase) ||
                 name.StartsWith(excluded + ".", StringComparison.OrdinalIgnoreCase));
