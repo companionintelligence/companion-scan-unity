@@ -180,7 +180,7 @@ namespace CompanionScan.UI
             CloseKeyboard();
             _keyboard = TouchScreenKeyboard.Open(LocationMetadata.Address, TouchScreenKeyboardType.Default,
                 false, false, false, false, "Street address or place");
-            _statusText.text = "Address is stored locally and included in each exported map.";
+            _statusText.text = "Address goes into this scan's map exports and is forgotten when the app closes.";
         }
 
         private void PollKeyboard()

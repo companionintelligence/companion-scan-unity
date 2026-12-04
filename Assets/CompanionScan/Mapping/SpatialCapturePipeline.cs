@@ -236,6 +236,8 @@ namespace CompanionScan.Mapping
         {
             _client = new CVServerClient(serverConfig);
             _captureSessionId = Guid.NewGuid().ToString("N");
+            // A new capture session is a new scan: it starts without an address or map point.
+            LocationMetadata.BeginScan();
 
             // Every pin gets a 3D label, Space Setup and vision server pins alike: the label
             // renderer follows the pin manager. Connect them if the scene did not.
