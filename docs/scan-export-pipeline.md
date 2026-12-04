@@ -55,7 +55,9 @@ see [`web/README.md`](../web/README.md).
 
 - `cv_mapping` includes pins, boundary, floorplan, snapshot metadata, and optional user-entered location data.
 - The positioning panel's saved crosshair is exported as `location.position_xz` in room coordinates (metres).
-  An optional address is stored locally and exported alongside that point; uploads include the same extras.
+  An optional address is exported alongside that point; uploads include the same extras. Both are held in
+  memory for the current scan (one capture session) only, and a re-export of a space does not keep an earlier
+  scan's.
 - `meta_scene` includes all Scene Model anchor data.
 - `snapshots` include JPEG paths and frustum metadata.
 

@@ -12,11 +12,15 @@ namespace CompanionScan.Export
     /// </summary>
     public static class ExtrasMergeV1
     {
+        // Where the user said the scan is. It belongs to the scan that states it.
+        private static readonly string[] ScanLocationMembers = { "address", "location" };
+
         /// <summary>
         /// The merge. Without earlier extras it is <paramref name="current"/> itself, and without new ones
         /// <paramref name="existing"/> itself. Otherwise everything the earlier file had stays (including
         /// members this code does not know), except what the new export states afresh: the time, the
-        /// bounds, the boundary, the floor plan, the scene and the space id.
+        /// bounds, the boundary, the floor plan, the scene and the space id. The address and the location
+        /// are never carried over: the result has the new export's, or none when it states none.
         /// </summary>
         public static JObject Merge(JObject existing, JObject current)
         {
@@ -62,6 +66,20 @@ namespace CompanionScan.Export
 
             mergedCv["pins"] = MergeList(existingCv?["pins"] as JArray, currentCv?["pins"] as JArray, PinKey) ?? new JArray();
             SetOrRemove(mergedCv, "snapshots", MergeList(existingCv?["snapshots"] as JArray, currentCv?["snapshots"] as JArray, SnapshotKey));
+
+            foreach (var name in ScanLocationMembers)
+            {
+                if (current[name] == null)
+                {
+                    merged.Remove(name);
+                }
+
+                if (currentCv?[name] == null)
+                {
+                    mergedCv.Remove(name);
+                }
+            }
+
             merged["cv_mapping"] = mergedCv;
 
             return merged;

@@ -482,8 +482,9 @@ It also injects a JSON blob into the root `extras` with unified pin data from bo
 
 `location` is optional. The Quest positioning panel moves a white crosshair over the room minimap; **A**
 saves its XZ point, and **Y** enters an address. The point and address are mirrored in root extras for
-simple consumers. The address is local metadata until the map is exported; exports and configured uploads
-include it, so leave the field blank when the address should not accompany the map.
+simple consumers. Both belong to the current scan (one capture session): they are held in memory only, and
+the next session starts without them. Exports and configured uploads include them, so leave the address
+blank when it should not accompany the map.
 
 The `pins` array contains entries from **both** systems.  Use the `source` field to distinguish `"CvServer"` vs `"MetaScene"` pins.  The `meta_scene` block contains the full raw anchor data for downstream processing.
 
@@ -497,8 +498,9 @@ The `pins` array contains entries from **both** systems.  Use the `source` field
 - An export of a space that already has a glTF keeps the earlier extras (`ExtrasMergeV1`). A pin of the same
   object (the same Space Setup anchor, or the same capture session and track id) and a snapshot with the same
   id replace their earlier entries instead of being listed twice, and the new time, bounds, floor plan, scene
-  and space id replace the old ones. A glTF that cannot be read is ignored with a warning. The exporter still
-  writes extras schema 1.0; the `com.companion.spatial` package has the schema 2 reader, writer and merge.
+  and space id replace the old ones. The address and location are never carried over: the file has those of the
+  new export, or none. A glTF that cannot be read is ignored with a warning. The exporter still writes extras
+  schema 1.0; the `com.companion.spatial` package has the schema 2 reader, writer and merge.
 - Pins are spawned in world space and included in the exported scene.
 - Use `SpatialMapExporter.ExportAndSync()` to upload the glTF to the server via `GltfSyncClient`.
 - Both capture systems write `SpatialPin` objects with `PinSource.CvServer` or `PinSource.MetaScene`.

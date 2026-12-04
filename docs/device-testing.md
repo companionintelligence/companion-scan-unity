@@ -84,7 +84,11 @@ so there is nothing to install yet. The work, in order:
    and grip.
 5. Platform settings: the iOS camera usage description (empty today), Android camera permission and an ARCore
    "required" manifest entry, an Xcode project export, and a separate Android loader setup from Quest's.
-6. A debug APK for the tablet, and an Xcode project for the Mac.
+6. Companion account sign-in on iOS: the session is saved in the Keychain
+   (`Assets/Plugins/iOS/CompanionSecureStore.m`), but signing in is untried. The app waits for the redirect on a
+   loopback port while Safari is in front, and iOS suspends apps in the background, so it will probably need an
+   in-app browser sheet.
+7. A debug APK for the tablet, and an Xcode project for the Mac.
 
 To test on these you will need: the tablet or iPad model and OS version (ARCore must support the device), a
 Mac with Xcode for iOS, and an Apple team and provisioning profile of yours. A device without LiDAR still
