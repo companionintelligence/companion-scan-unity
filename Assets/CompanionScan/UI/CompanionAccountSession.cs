@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,7 +15,8 @@ namespace CompanionScan.UI
 {
     /// <summary>
     /// OIDC Authorization Code with PKCE for the Companion Intelligence Portal. Quest receives the
-    /// code on a temporary loopback listener; access tokens are persisted only through Android Keystore.
+    /// code on a temporary loopback listener; access tokens are persisted only through the Android
+    /// Keystore or the iOS Keychain (<see cref="SecureSessionStore"/>).
     /// </summary>
     public sealed class CompanionAccountSession : MonoBehaviour
     {
@@ -604,9 +606,31 @@ namespace CompanionScan.UI
         }
     }
 
-    /// <summary>Stores the OIDC session encrypted with an Android Keystore AES key.</summary>
+    /// <summary>
+    /// Stores the OIDC session encrypted: on Android with an Android Keystore AES key, on iOS in the
+    /// Keychain. Other targets, the Editor included, save nothing, so a sign-in ends with the app.
+    /// </summary>
     internal static class SecureSessionStore
     {
+#if UNITY_IOS && !UNITY_EDITOR
+        // The Keychain keeps its item when the app is deleted; PlayerPrefs does not. The session is
+        // read only while this PlayerPrefs value is there, so a reinstalled app starts signed out.
+        private const string InKeychain = "keychain";
+
+        // Assets/Plugins/iOS/CompanionSecureStore.m
+        [DllImport("__Internal")]
+        private static extern int CompanionScanKeychainSave(string key, string value);
+
+        [DllImport("__Internal")]
+        private static extern IntPtr CompanionScanKeychainLoad(string key);
+
+        [DllImport("__Internal")]
+        private static extern void CompanionScanKeychainFree(IntPtr value);
+
+        [DllImport("__Internal")]
+        private static extern void CompanionScanKeychainDelete(string key);
+#endif
+
         public static bool Save(string key, string value)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -625,6 +649,11 @@ namespace CompanionScan.UI
             {
                 return false;
             }
+#elif UNITY_IOS && !UNITY_EDITOR
+            if (CompanionScanKeychainSave(key, value) == 0) return false;
+            PlayerPrefs.SetString(key, InKeychain);
+            PlayerPrefs.Save();
+            return true;
 #else
             return false;
 #endif
@@ -645,6 +674,24 @@ namespace CompanionScan.UI
             catch
             {
                 return string.Empty;
+            }
+#elif UNITY_IOS && !UNITY_EDITOR
+            if (!PlayerPrefs.HasKey(key))
+            {
+                // This install saved nothing: drop what an earlier one may have left behind.
+                CompanionScanKeychainDelete(key);
+                return string.Empty;
+            }
+
+            IntPtr stored = CompanionScanKeychainLoad(key);
+            if (stored == IntPtr.Zero) return string.Empty;
+            try
+            {
+                return Marshal.PtrToStringUTF8(stored) ?? string.Empty;
+            }
+            finally
+            {
+                CompanionScanKeychainFree(stored);
             }
 #else
             return string.Empty;
@@ -667,6 +714,8 @@ namespace CompanionScan.UI
             {
                 // Deleting the encrypted session is enough; a future sign-in can reuse the key alias.
             }
+#elif UNITY_IOS && !UNITY_EDITOR
+            CompanionScanKeychainDelete(key);
 #endif
         }
     }
