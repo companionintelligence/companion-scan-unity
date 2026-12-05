@@ -1,0 +1,70 @@
+#:schema https://raw.githubusercontent.com/companionintelligence/CI-Agent-Sync/main/integrations/verification/specs.schema.json
+# Spec registry: the formal and executable specifications this repo keeps.
+# The format is CI-Agent-Sync's (docs/verification.md there). Check it with `agentctl spec validate --repo .`.
+version = 1
+repo = "companion-scan-unity"
+
+[[spec]]
+id = "consent"
+title = "Camera snapshot consent: a capture sends a snapshot only to the server the agreement names, the notice asks first, and every retry checks again"
+kind = "state-machine"
+tool = "quint"
+status = "draft"
+gate = "advisory"
+artefacts = ["spec/consent/index.md"]
+covers = [
+  "Assets/CompanionScan/Core/CaptureConsent.cs",
+  "Assets/CompanionScan/Core/CVServerClient.cs",
+  "Assets/CompanionScan/Core/ServerConfig.cs",
+  "Assets/CompanionScan/UI/CaptureConsentPanel.cs",
+  "Assets/CompanionScan/UI/SettingsPanel.cs",
+  "Assets/CompanionScan/UI/ControllerInput.cs",
+  "Assets/CompanionScan/UI/ControllerMenuUI.cs",
+  "Assets/CompanionScan/Mapping/SpatialCapturePipeline.cs",
+  "Assets/CompanionScan/Resources/ServerConfig.asset",
+  "Assets/CompanionScan/Scenes/CompanionCapture.unity",
+]
+docs = ["docs/device-testing.md"]
+requires = ["node", "quint"]
+check = ["agentctl", "spec", "verify", "--only", "consent"]
+properties = [
+  "alwaysNoticeApartFromSettings",
+  "alwaysNoticeNamesServerInUse",
+  "alwaysSentWithAgreement",
+  "alwaysAttemptsBounded",
+  "sometimesNoticeShown",
+  "sometimesAskedForNewServer",
+  "sometimesSent",
+  "sometimesRetried",
+]
+notes = "Literate Quint model in spec/consent/index.md. agentctl spec check typechecks it and runs its always and sometimes rules; agentctl spec verify, this entry's check, parses a literate spec only. Draft until the owner signs it off in spec/lock.json."
+
+[[spec]]
+id = "permission"
+title = "Passthrough camera permission: the camera runs only with both permissions, asked for in one request, and not asked again in the same session after a denial"
+kind = "state-machine"
+tool = "quint"
+status = "draft"
+gate = "advisory"
+artefacts = ["spec/permission/index.md"]
+covers = [
+  "Assets/CompanionScan/Core/PassthroughCameraPermission.cs",
+  "Assets/CompanionScan/Platform/CameraPermissionGate.cs",
+  "Assets/CompanionScan/Platform/MobileCameraProvider.cs",
+  "Assets/CompanionScan/Mapping/SpatialCapturePipeline.cs",
+  "Assets/CompanionScan/Scenes/CompanionCapture.unity",
+  "Assets/Plugins/Android/AndroidManifest.xml",
+]
+docs = ["docs/SIDELOAD.md"]
+requires = ["node", "quint"]
+check = ["agentctl", "spec", "verify", "--only", "permission"]
+properties = [
+  "alwaysCameraOnlyWithPermission",
+  "alwaysCameraOnlyWhenWanted",
+  "alwaysGrantIsHeld",
+  "alwaysNoDialogAfterDenial",
+  "sometimesCameraOn",
+  "sometimesAskedAgain",
+  "sometimesOnAfterDenial",
+]
+notes = "Literate Quint model in spec/permission/index.md. agentctl spec check typechecks it and runs its always and sometimes rules; agentctl spec verify, this entry's check, parses a literate spec only. Draft until the owner signs it off in spec/lock.json."

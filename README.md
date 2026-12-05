@@ -325,7 +325,12 @@ pytest
 |---|---|---|---|
 | [Unity Tests](.github/workflows/unity-tests.yml) | Self-hosted Windows GPU | Pull requests to `main` that change `Assets/`, `Packages/`, `ProjectSettings/` or `test/` (unit tests); manual runs (unit and cv-server integration tests) | Test results and screenshots |
 | [Web Tests](.github/workflows/web-tests.yml) | GitHub-hosted Ubuntu | Manual runs | Playwright report |
+| [Spec check](.github/workflows/spec-check.yml) | GitHub-hosted Ubuntu | Every pull request, pushes to `main`, and manual runs | The check's report in the job log |
 | [Quest APK Build](.github/workflows/quest-build.yml) | GitHub-hosted Ubuntu | Manual runs (debug key on any branch, or the release key on `main`) and `v*` tags on `main` (release key) | The APK (or AAB) and its `.sha256`, kept for 7 days; a draft GitHub Release for `v*` tags |
+
+The spec check's automatic runs cost nothing: the repository is public, and
+GitHub does not bill standard GitHub-hosted runners, such as the job's
+`ubuntu-24.04`, for public repositories.
 
 Pull requests from forks skip the Unity tests, so code from outside the
 repository never runs on the self-hosted runner. The actions in these

@@ -98,6 +98,16 @@ Triggers, runners and repository secrets are summarised in the README under
     folder
   - Installing the APK on a headset: [SIDELOAD.md](SIDELOAD.md)
 
+- Job E: Spec check (`spec-check.yml`, GitHub-hosted runner)
+  - Runs on every pull request, on pushes to `main`, and on manual runs. These
+    runs cost nothing: the repository is public, and GitHub does not bill
+    standard GitHub-hosted runners, such as the job's `ubuntu-24.04`, for public
+    repositories
+  - Runs CI Agent Sync's frozen spec check, `agentctl spec check --repo . --frozen`,
+    over `.agent-configs/specs.toml` and the literate specs in `spec/`
+  - Fails when a stage fails, when Quint is missing, or when a spec change is
+    not signed off in `spec/lock.json`
+
 ## Environment Variables
 
 - CompanionScan_TEST_SERVER_URL
