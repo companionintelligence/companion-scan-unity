@@ -68,3 +68,470 @@ properties = [
   "sometimesOnAfterDenial",
 ]
 notes = "Literate Quint model in spec/permission/index.md. agentctl spec check typechecks it and runs its always and sometimes rules; agentctl spec verify, this entry's check, parses a literate spec only. Draft until the owner signs it off in spec/lock.json."
+
+[[spec]]
+id = "snapshot-store-and-export"
+title = "Snapshots and export: a snapshot leaves the store only once an export has written it, snapshot ids stay unique within a space, and exports of one space never overlap"
+kind = "state-machine"
+tool = "quint"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Mapping/SnapshotFrameStore.cs",
+  "Assets/CompanionScan/Export/SpatialMapExporter.cs",
+  "Assets/CompanionScan/Mapping/SpatialCapturePipeline.cs",
+  "Assets/CompanionScan/UI/ControllerMenuUI.cs",
+]
+notes = "Model the store, each space's saved images and records, the id counter across app runs, and exports that start, succeed or fail. A pin's capture id must always name the image it came from, and a snapshot leaves the store only when an export has written it or a full store drops its oldest."
+
+[[spec]]
+id = "companion-account-sign-in"
+title = "Companion account sign-in: a session starts only from a matching callback and code exchange, lives only in the secure store, and ends on sign-out, expiry or rejection"
+kind = "protocol"
+tool = "quint"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/UI/CompanionAccountSession.cs",
+  "Assets/CompanionScan/UI/SettingsPanel.cs",
+  "Assets/Plugins/Android/CompanionSecureStore.androidlib/**",
+  "Assets/Plugins/iOS/CompanionSecureStore.m",
+]
+notes = "Model one sign-in at a time, from a matching state and PKCE verifier to a session saved in the secure store or kept for this app session only, then later checks that pass, fail on the network or are rejected. Sign-out and a rejection must clear the session, an expired session counts as signed out at once and is removed from the secure store, and a late answer about one session must never change a newer one."
+
+[[spec]]
+id = "server-url-and-token"
+title = "Server address and API token: the address carries no credentials, and the token never ships, is never shown, and goes only as a bearer header to the saved server"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Core/ServerConfig.cs",
+  "Assets/CompanionScan/Core/CVServerClient.cs",
+  "Assets/CompanionScan/Export/GltfSyncClient.cs",
+  "Assets/CompanionScan/UI/SettingsPanel.cs",
+  "Assets/CompanionScan/Resources/ServerConfig.asset",
+]
+notes = "Generate addresses, tokens, build types and address changes, and check normalising, the shipped config, status text and every request that carries the header. The token unlocks the vision server, so it must travel only to the saved address and only over a connection the transport rule allows."
+
+[[spec]]
+id = "map-upload-opt-in"
+title = "Map upload: a saved map leaves the headset only when upload is switched on, and only to the saved server"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Export/GltfSyncClient.cs",
+  "Assets/CompanionScan/Export/SpatialMapExporter.cs",
+  "Assets/CompanionScan/UI/ControllerMenuUI.cs",
+  "Assets/CompanionScan/UI/CaptureConsentPanel.cs",
+  "Assets/CompanionScan/Core/PrivacyPolicy.cs",
+  "Assets/CompanionScan/Scenes/CompanionCapture.unity",
+]
+notes = "Model exports with upload on or off, a sync client present or not, and exports that fail. The upload holds the room geometry, pins, snapshot poses and intrinsics, Space Setup anchors, the address and the map point, so it must go only to the saved server under the transport rule, and the capture notice must describe where the data goes and how it travels."
+
+[[spec]]
+id = "export-replace-intact"
+title = "Export replacement: a save that fails or stops part way leaves the earlier export of the space readable"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Export/SpatialMapExporter.cs",
+  "Assets/CompanionScan/Export/GltfExtrasWriter.cs",
+]
+notes = "Simulate a failure or a stop before, during and after each write step of a save, then save again. After any such stop the space's glTF must parse with either the earlier extras or the complete new ones, so the next save still keeps every earlier pin and snapshot record."
+
+[[spec]]
+id = "headset-memory-bounds"
+title = "Headset memory: overlay textures and stored snapshots stay bounded over a long session"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Rendering/MaskRenderer.cs",
+  "Assets/CompanionScan/Rendering/BBoxRenderer.cs",
+  "Assets/CompanionScan/Utils/RleDecoder.cs",
+  "Assets/CompanionScan/Mapping/SnapshotFrameStore.cs",
+  "Assets/CompanionScan/Mapping/SnapshotFrustumVisualizer.cs",
+]
+notes = "Generate long runs of captures, overlay renders and clears, and track live textures, materials and stored frames. A long scan must not run the headset out of memory, so clearing an overlay releases what it made, the store keeps a fixed number of frames, and a mask's stated size is checked before memory is set aside for it."
+
+[[spec]]
+id = "pin-placement"
+title = "Pin placement: each detection is placed on its ray from its own frame's pose and intrinsics, at the surface hit or a recorded fallback"
+kind = "algorithm"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Mapping/ViewportRaycaster.cs",
+  "Assets/CompanionScan/Mapping/CaptureFrame.cs",
+  "Assets/CompanionScan/Mapping/CapturePose.cs",
+  "Assets/CompanionScan/Mapping/IRaycastSource.cs",
+  "Assets/CompanionScan/Mapping/ISceneSource.cs",
+  "Assets/CompanionScan/Mapping/MetaSceneSnapshot.cs",
+  "Assets/CompanionScan/Mapping/SpatialPin.cs",
+  "Assets/CompanionScan/Mapping/SnapshotFrustumVisualizer.cs",
+  "Assets/CompanionScan/Mapping/SpatialCapturePipeline.cs",
+  "Assets/CompanionScan/Core/ICameraSource.cs",
+  "Assets/CompanionScan/Core/ICameraProvider.cs",
+  "Assets/CompanionScan/Platform/QuestCameraProvider.cs",
+  "Assets/CompanionScan/Platform/DesktopCameraProvider.cs",
+  "Assets/CompanionScan/Platform/MobileCameraProvider.cs",
+  "Assets/CompanionScan/Quest/MetaSceneCollector.cs",
+  "Assets/CompanionScan/Replay/*.cs",
+  "Assets/CompanionScan/Rendering/MaskRenderer.cs",
+  "Assets/CompanionScan/Prefabs/SpatialPin.prefab",
+  "Assets/CompanionScan/Prefabs/SpatialLabel.prefab",
+]
+notes = "Generate boxes, image sizes, intrinsics, poses and hit sources for the Quest, desktop and replay camera paths, and check each placement before the tracker smooths a known object's position. Placement confidence must equal the detection score times the weight of the hit kind, a plane hit must lie inside its plane, and the app's own objects, such as pins, labels, mask overlays and panels, must never take part in the raycasts."
+
+[[spec]]
+id = "web-scan-flow"
+title = "Web scanner flow: frames go only to the chosen server when the user captures, a map goes there only on export, and the server token stays out of the page"
+kind = "ui-flow"
+tool = "bombadil"
+status = "planned"
+covers = [
+  "web/index.html",
+  "web/src/main.ts",
+  "web/src/core/*.ts",
+  "web/src/scene/*.ts",
+  "web/src/mapping/*.ts",
+  "web/src/export/*.ts",
+  "web/src/ui/*.ts",
+  "web/vite.config.ts",
+]
+notes = "Drive the launch screen, capture, export and mapping actions against a stubbed server, and watch every request and download. No frame or map may leave before the user's action or go to any origin other than the one in settings, a failed upload must end in a download, and no page script, storage or response may hold the server token."
+
+[[spec]]
+id = "spatial-data-permission"
+title = "Spatial data permission: on Android, Space Setup data and environment raycasts are used only after the grant, and a denial holds for the session"
+kind = "state-machine"
+tool = "quint"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Core/SpatialDataPermission.cs",
+  "Assets/CompanionScan/Quest/MetaSceneCollector.cs",
+  "Assets/CompanionScan/Mapping/ViewportRaycaster.cs",
+  "Assets/CompanionScan/Mapping/SpatialCapturePipeline.cs",
+  "Assets/Plugins/Android/AndroidManifest.xml",
+]
+notes = "Model the permission states with requests, grants, denials, dismissals, failed requests and a later grant in the headset settings. Requests made at the same time must share one dialog, no dialog may open after a denial, a dismissal may ask again later, and every platform other than an Android player, the editor included, does not ask."
+
+[[spec]]
+id = "cv-server-bearer-auth"
+title = "CV server access: every route needs a configured bearer token, checked before the body is read, and the server will not start without one"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "cv-server/app/auth.py",
+  "cv-server/app/main.py",
+  "cv-server/app/config.py",
+  "cv-server/app/routers/health.py",
+  "cv-server/app/routers/stream.py",
+  "cv-server/app/utils/gpu_monitor.py",
+  "cv-server/entrypoint.sh",
+  "cv-server/docker-compose.yml",
+]
+notes = "Generate token lists, paths, methods, headers, WebSocket subprotocols and bodies. No route, health and the stream included, may answer with success without a matching token, the check must run before any body byte is read, and with both TLS files present no plain listener may start."
+
+[[spec]]
+id = "transport-policy"
+title = "Transport rule: https always, plain http only in development builds, and on Android only to listed local-network hosts"
+kind = "invariant"
+tool = "dafny"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Core/ServerConfig.cs",
+  "Assets/CompanionScan/Core/CleartextHostPolicy.cs",
+  "Assets/CompanionScan/Editor/AndroidNetworkSecurityConfig.cs",
+  "Assets/CompanionScan/Resources/ServerConfig.asset",
+  "Assets/Plugins/Android/AndroidManifest.xml",
+]
+notes = "Write the rule as a pure function of scheme, host, build type, platform and the development host list, and tie it to the C# check and the generated Android network config by a differential test. Release builds must never allow http, Android http needs a host that is both listed and on the local network, and the config's clear-text domains must equal those hosts in a development build and be empty in release."
+
+[[spec]]
+id = "scan-location-metadata"
+title = "Scan address and map point: they belong to the current scan, are cleared when a new scan begins, and never carry over from an earlier export"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Mapping/LocationMetadata.cs",
+  "Assets/CompanionScan/Mapping/SpatialCapturePipeline.cs",
+  "Assets/CompanionScan/UI/PositioningPanel.cs",
+  "Assets/CompanionScan/UI/MinimapGraphic.cs",
+  "Assets/CompanionScan/Export/ExtrasMergeV1.cs",
+  "Assets/CompanionScan/Export/SpatialMapExporter.cs",
+]
+notes = "Generate sequences of new scans, address edits, map points, exports and merges with saved extras. After a new scan begins both values and the old saved address key must be gone, the address must stay within its length cap, and a merged export must carry only the current scan's values."
+
+[[spec]]
+id = "export-merge"
+title = "Export merge: saving into an existing map keeps every earlier pin and snapshot record once, takes the newer scan's word, and keeps members it does not know"
+kind = "algorithm"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Export/ExtrasMergeV1.cs",
+  "Assets/CompanionScan/Export/GltfExtrasWriter.cs",
+  "Assets/CompanionScan/Export/SpatialMapExporter.cs",
+  "Assets/CompanionScan/Mapping/FloorplanBuilder.cs",
+  "Assets/CompanionScan/Mapping/BoundaryProvider.cs",
+]
+notes = "Generate pairs of scan extras with pins, snapshots, mapping lists, unknown members, addresses and locations. Each pin and snapshot key must appear once with the new entry kept, unknown earlier members must survive while the address and map point come only from the new export, and merging the same export twice must give the same extras."
+
+[[spec]]
+id = "headset-network-destinations"
+title = "Headset network use: the app sends data only to the saved vision server and the Companion account service, and Unity's reporting services stay off"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "ProjectSettings/UnityConnectSettings.asset",
+  "Assets/CompanionScan/Core/CVServerClient.cs",
+  "Assets/CompanionScan/Export/GltfSyncClient.cs",
+  "Assets/CompanionScan/UI/CompanionAccountSession.cs",
+  "Assets/CompanionScan/Core/LicenseNotices.cs",
+  "Assets/CompanionScan/Core/PrivacyPolicy.cs",
+]
+notes = "Check every request site and the project's Unity service settings, with the address each request uses. The only destinations must be the saved server, the account service and files inside the package, a browser page must open only from the privacy policy and sign-in actions, and Unity analytics, crash and performance reporting must stay off in every build."
+
+[[spec]]
+id = "cv-api-wire-contract"
+title = "CV wire format: boxes, masks and captions mean the same thing to the server, the headset and the web client"
+kind = "data-contract"
+tool = "effect-schema"
+status = "planned"
+covers = [
+  "cv-server/app/schemas/*.py",
+  "cv-server/app/utils/boxes.py",
+  "cv-server/app/utils/mask_encoding.py",
+  "cv-server/app/utils/image_utils.py",
+  "cv-server/app/routers/detect.py",
+  "cv-server/app/routers/segment.py",
+  "cv-server/app/routers/florence.py",
+  "cv-server/app/routers/stream.py",
+  "cv-server/app/pipelines/*.py",
+  "Assets/CompanionScan/Core/BoundingBoxUtils.cs",
+  "Assets/CompanionScan/Core/DetectionResult.cs",
+  "Assets/CompanionScan/Core/SegmentationResult.cs",
+  "Assets/CompanionScan/Core/FlorenceResult.cs",
+  "Assets/CompanionScan/Core/CVServerClient.cs",
+  "Assets/CompanionScan/Utils/RleDecoder.cs",
+  "Assets/CompanionScan/Rendering/BBoxRenderer.cs",
+  "Assets/CompanionScan/Rendering/MaskRenderer.cs",
+  "web/src/core/types.ts",
+  "web/src/core/CVServerClient.ts",
+]
+notes = "Write one schema per message, detect, segment, florence and stream, shared by the Python writer and the C# and TypeScript readers. Boxes are corner fractions from the top-left and masks are column-major run lengths with height before width, so every reader must decode what the server writes, and a message that breaks the schema must get a 4xx answer or a close code for bad data."
+
+[[spec]]
+id = "app-data-backup-off"
+title = "Device backup: the Quest package keeps the app's saved data out of Android backup"
+kind = "data-contract"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/Plugins/Android/AndroidManifest.xml",
+  ".github/scripts/check-quest-package.sh",
+]
+notes = "Check the merged manifest of development and release packages, apk and aab, or fixtures of it. The headset keeps the API token, the account session and exports with an address, so the application element must set allowBackup to false and no library manifest may turn it back on."
+
+[[spec]]
+id = "pin-store"
+title = "Pin store: pins merge only by anchor, track or the same semantic label nearby, and two anchors never merge"
+kind = "algorithm"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Mapping/SpatialPinManager.cs",
+  "Assets/CompanionScan/Mapping/SemanticLabelMapper.cs",
+  "Assets/CompanionScan/Rendering/LabelRenderer.cs",
+  "Assets/CompanionScan/Rendering/SpatialLabelView.cs",
+  "web/src/mapping/SpatialPinManager.ts",
+  "web/src/mapping/SpatialPin.ts",
+]
+notes = "Generate pin streams with anchors, sources, track ids, labels, raw labels, positions and hit kinds. Two pins may become one only by the same anchor and source, the same track, or the same source and semantic label within the distance limit, an OTHER pin only with the same raw label, and a merged pin's hit kind and placement confidence must come from one observation."
+
+[[spec]]
+id = "gltf-upload-store"
+title = "Uploaded map store: each upload gets a fresh id, never overwrites another, leaves nothing on failure, and retention removes only uploads"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "cv-server/app/gltf_store.py",
+  "cv-server/app/routers/gltf.py",
+]
+notes = "Model the upload folder with saves, saves that fail part way, deletes and retention sweeps. New ids are 32 lowercase hex characters, delete and the sweep must accept only that form or the older upload name form, no save may replace a file, a failed save must leave the folder unchanged, and a retention of zero days removes nothing."
+
+[[spec]]
+id = "viewer-shows-file-text"
+title = "Web viewer: values from a loaded map show only as text and never become page markup or script"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "web/src/viewer/main.ts",
+  "web/src/viewer/GltfImporter.ts",
+  "web/src/viewer/PinRenderer.ts",
+  "web/src/viewer/WorldMapEditor.ts",
+  "web/viewer.html",
+]
+notes = "Load generated map files whose fields hold arbitrary strings with markup and quote characters, then select each pin and open every view that shows it. A map file can come from anyone, so apart from text the page must match the page for a plain file, and no script or handler from the file may run."
+
+[[spec]]
+id = "release-signing-secrets"
+title = "Release signing: release builds use only the keys the build environment provides, and no signing password stays in the project, logs or build folders"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "Assets/Editor/Build/CommandLineBuild.cs",
+  "Assets/CompanionScan/Editor/AndroidReleaseSettings.cs",
+  ".github/workflows/quest-build.yml",
+  ".github/scripts/check-quest-package.sh",
+]
+notes = "Generate signing variables present or missing, build types, project settings and build folder contents, and the workflow jobs with the signing values each one can read. A release must fail before building when a variable is missing, no log line or leftover file may hold a password, and only the signing job may read the signing values, without saving the shared cache."
+
+[[spec]]
+id = "controller-panel-routing"
+title = "Controller routing: one place takes each button press, and the capture notice is never covered or answered by another panel"
+kind = "state-machine"
+tool = "quint"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/UI/ControllerInput.cs",
+  "Assets/CompanionScan/UI/IInputSource.cs",
+  "Assets/CompanionScan/UI/HeadsetPanel.cs",
+  "Assets/CompanionScan/UI/LicensesPanel.cs",
+  "Assets/CompanionScan/UI/PositioningPanel.cs",
+  "Assets/CompanionScan/UI/CaptureConsentPanel.cs",
+  "Assets/CompanionScan/Quest/XRControllerInput.cs",
+  "Assets/CompanionScan/Quest/ControllerMenuBuilder.cs",
+  "Assets/CompanionScan/Replay/ScriptedControllerInput.cs",
+]
+notes = "Model which panels are open and which is on top, with every button and stick, panel opens and closes, and notice requests. Each press must reach exactly one receiver, the notice must stay on top while it is open, and agreement must come only from the notice's own accept, never from closing a panel."
+
+[[spec]]
+id = "scan-extras-contract"
+title = "Scan extras format: what the headset and the web client write is what the viewer and the package read"
+kind = "data-contract"
+tool = "effect-schema"
+status = "planned"
+covers = [
+  "Packages/com.companion.spatial/Runtime/Extras/**",
+  "Packages/com.companion.spatial/Documentation*/scan-extras.v2.schema.json",
+  "Assets/CompanionScan/Export/GltfExtrasWriter.cs",
+  "web/src/export/GltfExporter.ts",
+  "web/src/viewer/*.ts",
+  "web/viewer.html",
+  "docs/gltf-world-mapping-standards.md",
+]
+notes = "Write one schema per extras version, version 1 as the headset writes it and version 2 from the package's published schema. Every writer's output must decode in the web viewer and the package reader, a reader must refuse what it cannot read and say why, and reading then writing must keep unknown members."
+
+[[spec]]
+id = "horizon-store-entitlement"
+title = "Store entitlement: a store build keeps running only for an entitled user"
+kind = "state-machine"
+tool = "quint"
+status = "planned"
+covers = [
+  "Assets/CompanionScan/Quest/HorizonStoreEntitlementCheck.cs",
+  "Assets/CompanionScan/Quest/HorizonStoreConfig.cs",
+  "Assets/CompanionScan/Resources/HorizonStoreConfig.asset",
+]
+notes = "Model the check from start to a final result, with a missing app id, platform errors, refusals, no answer, and quitting on or off. In a store build the check must run once, always reach a final result, and quit exactly when the user is not entitled and quitting is on."
+
+[[spec]]
+id = "track-table"
+title = "Object tracker: each detection joins at most one track per capture, ids are never reused, and the same input always gives the same tracks"
+kind = "algorithm"
+tool = "property"
+status = "planned"
+covers = [
+  "Packages/com.companion.spatial/Runtime/Tracking/**",
+  "Packages/com.companion.spatial/Runtime/Vocabulary/**",
+  "Packages/com.companion.spatial/Runtime/Geometry/**",
+]
+notes = "Generate update and tick sequences with random labels, positions, boxes and scores, including non-finite values and timestamps that go backwards. Matching must be one-to-one per capture, events must follow the Active and Lost states with Retired final, rejected input must only raise a counter, and replaying a sequence must give the same table."
+
+[[spec]]
+id = "cv-server-image-publish"
+title = "Server image publishing: images come only from a manual run on the default branch, and a published tag never changes"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  ".github/workflows/cv-server-publish.yml",
+  "cv-server/Dockerfile",
+]
+notes = "Read the publish workflow with its trigger, branch, tag input and the tags already published. Users pin the image by its digest, so a run off the default branch or with a tag that is not all digits must publish nothing, an existing tag must never be pushed again, and the run may read no secret but the workflow's own token."
+
+[[spec]]
+id = "model-supply-chain"
+title = "Model supply chain: the server runs only with model files that match their pins, and hub models and model packages come from pinned commits"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "cv-server/scripts/fetch_weights.py",
+  "cv-server/app/hub_pins.py",
+  "cv-server/app/model_manager.py",
+  "cv-server/app/gdino_text_encoder.py",
+  "cv-server/requirements.txt",
+  "cv-server/Dockerfile",
+  "cv-server/entrypoint.sh",
+  "cv-server/docker-compose.yml",
+]
+notes = "Generate missing, partial and corrupt files, the GroundingDINO config included, download results, override strings and requirement lines, with the start check on or off. The server must never load a file whose checksum or size differs from its pin, and every hub load and override must name a full commit."
+
+[[spec]]
+id = "quest-package-contents"
+title = "Quest package contents: the package declares only the permissions the app uses and carries no editor, test or developer-only files"
+kind = "data-contract"
+tool = "property"
+status = "planned"
+covers = [
+  ".github/scripts/check-quest-package.sh",
+  "Assets/Plugins/Android/AndroidManifest.xml",
+  "Assets/CompanionScan/Editor/EditorOnlyPackageAssemblyFilter.cs",
+  "Assets/CompanionScan/Editor/DevAgentSettingsBuildFilter.cs",
+  "Assets/CompanionScan/Editor/PerformanceTestRunFileStripper.cs",
+  "Assets/CompanionScan/Editor/QuestTargetSdkRequirement.cs",
+  "Assets/CompanionScan/Editor/BuildIntegrityChecks.cs",
+  "Assets/CompanionScan/Editor/LicenseNoticesBuildStep.cs",
+  "Assets/CompanionScan/Editor/QuestBuilder.cs",
+  "Assets/CompanionScan/Core/LicenseNotices.cs",
+]
+notes = "Check the merged manifest and file list of a built package, or fixtures of both. The permission set must equal the allowed set, the target API, package name and licence notices must hold, and no assembly or file on the deny list may be present."
+
+[[spec]]
+id = "cv-server-request-limits"
+title = "CV server request size: a body over the limit is refused before it is read in full"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "cv-server/app/limits.py",
+  "cv-server/app/main.py",
+  "cv-server/entrypoint.sh",
+]
+notes = "Generate bodies whose declared length is present, absent, smaller than the body or invalid, and chunked bodies of any size, on every route. No handler may see more than the limit, reading must stop at the limit plus one chunk, and an unauthenticated request must be refused before any body byte is read."
+
+[[spec]]
+id = "cv-server-decode-bounds"
+title = "CV server work per request: decoded image size and the number of images stay within fixed limits"
+kind = "invariant"
+tool = "property"
+status = "planned"
+covers = [
+  "cv-server/app/utils/image_utils.py",
+  "cv-server/app/pipelines/*.py",
+  "cv-server/app/routers/detect.py",
+  "cv-server/app/routers/segment.py",
+  "cv-server/app/routers/florence.py",
+  "cv-server/app/routers/stream.py",
+]
+notes = "Send images of any stated and real size, small files that decode to very large images included, and batches of any length within the body limit, on every image route and the stream. No decode may pass the pixel limit, no batch over the count limit may reach a model, and every refusal must be a 4xx answer or a close code with a reason and no internal error text."
