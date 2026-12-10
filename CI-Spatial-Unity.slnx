@@ -1,0 +1,19 @@
+﻿<Solution>
+  <Project Path="NaughtyAttributes.Test.csproj" />
+  <Project Path="NaughtyAttributes.Core.csproj" />
+  <Project Path="CompanionScan.Tests.Editor.csproj" />
+  <Project Path="Companion.Spatial.csproj" />
+  <Project Path="CompanionScan.Tests.Editor.Characterization.csproj" />
+  <Project Path="NaughtyAttributes.Editor.csproj" />
+  <Project Path="CompanionScan.Editor.csproj" />
+  <Project Path="CompanionScan.Core.csproj" />
+  <Project Path="CompanionScan.Replay.csproj" />
+  <Project Path="CompanionScan.Replay.Tests.PlayMode.csproj" />
+  <Project Path="CompanionScan.Tests.csproj" />
+  <Project Path="CompanionScan.Core.Tests.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Companion.Spatial.Tests.csproj" />
+  <Project Path="CompanionScan.Quest.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="CompanionScan.Replay.Tests.Editor.csproj" />
+</Solution>
