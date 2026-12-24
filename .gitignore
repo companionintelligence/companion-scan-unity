@@ -108,3 +108,7 @@ keystore.properties
 # removes them before they are packed). Never commit stray copies.
 /[Aa]ssets/[Rr]esources/PerformanceTestRun*.json
 /[Aa]ssets/[Rr]esources/PerformanceTestRun*.json.meta
+
+# Local editor and macOS files
+.idea/
+.DS_Store
