@@ -210,7 +210,7 @@ namespace CompanionScan.Tests.Editor
         // ---- BuildSnapshotExtras ----
 
         [Test]
-        public void BuildSnapshotExtras_WritesEachImageBesideTheExtras_AndEmptiesTheStore()
+        public void BuildSnapshotExtras_WritesEachImageBesideTheExtras_AndLeavesTheBatchForTheGltfSave()
         {
             var exporter = NewExporter(out _, out var snapshots);
             var capture = SnapshotCapture();
@@ -221,7 +221,51 @@ namespace CompanionScan.Tests.Editor
             Assert.AreEqual(1, array.Count);
             Assert.AreEqual("snapshots/snap_0001.jpg", (string)array[0]["image"], "the path is relative and uses forward slashes");
             CollectionAssert.AreEqual(capture.jpegBytes, File.ReadAllBytes(Path.Combine(_directory, "snapshots", "snap_0001.jpg")));
-            Assert.AreEqual(0, snapshots.Frames.Count, "the exporter takes the frames out of the store");
+            Assert.AreEqual(1, snapshots.Frames.Count, "a sidecar alone is not a completed glTF save");
+        }
+
+        [Test]
+        public void BuildSnapshotExtras_FailedWriteLeavesTheFrameAvailableForRetry()
+        {
+            var exporter = NewExporter(out _, out var snapshots);
+            var capture = SnapshotCapture();
+            snapshots.AddSnapshot(capture, 2f, null);
+            var blocked = Path.Combine(_directory, "snapshots");
+            File.WriteAllText(blocked, "occupied");
+            var error = Assert.Throws<TargetInvocationException>(() => BuildSnapshotExtras(exporter));
+            Assert.IsInstanceOf<IOException>(error.InnerException);
+            Assert.AreEqual(1, snapshots.Frames.Count);
+
+            File.Delete(blocked);
+            var retried = BuildSnapshotExtras(exporter);
+            CollectionAssert.AreEqual(capture.jpegBytes, File.ReadAllBytes(Path.Combine(_directory, (string)retried[0]["image"])));
+        }
+
+        [Test]
+        public void KeyframeSelectionAccumulatesSmallMotionsAndPreservesEveryImage()
+        {
+            var exporter = NewExporter(out _, out var snapshots);
+            var session = Guid.NewGuid().ToString("N");
+            for (int i = 0; i < 3; i++)
+            {
+                var capture = SnapshotCapture();
+                capture.sessionId = session;
+                capture.frameIndex = i;
+                capture.timestamp += i;
+                capture.cameraIntrinsics = Matrix4x4.zero;
+                capture.cameraPose = new Pose(Vector3.right * (0.012f * i), Quaternion.identity);
+                snapshots.AddSnapshot(capture, 1f, null);
+            }
+
+            var entries = BuildSnapshotExtras(exporter);
+            CollectionAssert.AreEqual(new[] { true, false, true }, entries.Select(e => (bool)e["keyframe"]));
+            for (int i = 0; i < entries.Count; i++)
+            {
+                Assert.AreEqual(session, (string)entries[i]["capture_session_id"]);
+                Assert.AreEqual(i, (int)entries[i]["capture_frame_index"]);
+                StringAssert.Contains(session, (string)entries[i]["id"]);
+                Assert.IsTrue(File.Exists(Path.Combine(_directory, (string)entries[i]["image"])));
+            }
         }
 
         [Test]

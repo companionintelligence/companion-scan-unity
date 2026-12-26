@@ -288,6 +288,29 @@ namespace CompanionScan.Replay.Tests
             Assert.AreEqual(0, _snapshots.Frames.Count);
         }
 
+        [UnityTest]
+        public IEnumerator InvalidGeometryOrImage_ProducesNoSidecarOrServerRequest()
+        {
+            var recording = SyntheticRoom.Build(0f, 0f, 0f, 0f);
+            recording.frames[0].pose = new Pose(Vector3.zero, default);
+            recording.frames[1].intrinsics.m02 = float.NaN;
+            recording.frames[2].width++;
+            recording.frames[3].jpeg = new byte[] { 0xff, 0xd8, 0 };
+            BuildScene(recording);
+
+            for (int i = 0; i < recording.frames.Count; i++)
+            {
+                LogAssert.Expect(LogType.Warning, i < 2
+                    ? "[Pipeline-CV] Invalid camera pose, lens or timestamp. Nothing was sent."
+                    : "[Pipeline-CV] Invalid image or frame dimensions. Nothing was sent.");
+                _pipeline.CaptureAndPin();
+                yield return WaitForTheCapture();
+            }
+            Assert.IsEmpty(_server.Requests);
+            Assert.IsEmpty(_snapshots.Frames);
+            Assert.IsEmpty(_pins.Pins);
+        }
+
         // ---- a recording that has run out ----
 
         [UnityTest]

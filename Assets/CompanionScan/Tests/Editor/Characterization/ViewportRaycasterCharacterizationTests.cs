@@ -115,6 +115,18 @@ namespace CompanionScan.Tests.Editor
         // ---- TryRaycastCapture ----
 
         [Test]
+        public void TryRaycastCapture_InvalidCameraOrPixelDoesNotProduceAFallbackPoint()
+        {
+            var raycaster = NewRaycaster();
+            var frame = Frame(Far, Quaternion.identity, 100f, 100f, 50f, 50f);
+            Assert.IsFalse(raycaster.TryRaycastCapture(frame, new Vector2(float.NaN, 0f), true, out var point, out _, out _));
+            Assert.AreEqual(Vector3.zero, point);
+            frame.cameraIntrinsics.m12 = float.PositiveInfinity;
+            Assert.IsFalse(raycaster.TryRaycastCapture(frame, Vector2.zero, true, out point, out _, out _));
+            Assert.AreEqual(Vector3.zero, point);
+        }
+
+        [Test]
         public void TryRaycastCapture_WithoutFallback_ReturnsFalseAndLeavesThePointAtTheOriginWithAnUpwardNormal()
         {
             var raycaster = NewRaycaster();

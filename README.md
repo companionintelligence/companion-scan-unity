@@ -301,19 +301,51 @@ scene that focuses on button-driven UX validation (controller indicators + HUD).
 
 ### CI (Self-hosted GPU Runner)
 
-The Unity Tests workflow targets a Windows self-hosted runner with GPU support.
-Ensure:
+The **EditMode and PlayMode (unit)** job needs an administrator-provided
+runner assigned to this repository with all four labels `self-hosted`,
+`windows`, `x64` and `gpu`. Check that it shows **Online** in Settings →
+Actions → Runners. The separate **Native launcher checks (PowerShell only)**
+job on GitHub's standard Windows image tests the scripts with fixtures.
+Only the GPU job runs the Unity suites.
 
-- Runner labels include `self-hosted`, `windows`, `x64`, `gpu`.
-- The runner is GitHub Actions runner 2.327.1 or newer (the pinned actions run
-  on Node.js 24).
-- cv-server is running as a stable local service on this machine.
-- Health check is available at `http://localhost:8000/v1/health`; like every
-  cv-server route it needs `Authorization: Bearer <CV_SERVER_API_TOKEN>` (the
-  `CV_SERVER_API_TOKEN` repository secret).
+1. Use an isolated Windows x64 desktop with a hardware D3D11 driver, Git,
+   PowerShell 7.2 or newer and a current Actions runner. Restrict access to
+   trusted code and keep signing keys, personal files and unrelated credentials
+   off this host. Use a short checkout path and allow access to the Git and
+   Unity package dependencies in `Packages/manifest.json`.
+2. Install the exact Windows editor from `ProjectSettings/ProjectVersion.txt`
+   (currently `6000.6.9f1 (8c45277fb9c5)`) including Windows desktop support.
+   Confirm the runner account has a valid editor licence. The launcher uses
+   the default Unity Hub install under `%ProgramFiles%\Unity\Hub\Editor`.
+   For a custom location set `UNITY_EDITOR_PATH` to the absolute path of
+   `Editor\Unity.exe` in the runner process environment.
+3. Run the runner in that account's interactive desktop session with GPU
+   access. Session 0 (a Windows service), a null graphics device and software
+   rendering fail the check. Close any editor using this checkout. The unit
+   job uses the existing licence without activating or returning a seat. It
+   needs no Unity account or cv-server secrets.
+4. To verify the setup from a clean checkout in PowerShell, run both commands.
+   The second creates a fresh directory and prints its location.
 
-Pull requests run the unit tests; the cv-server integration tests run when the
-workflow is started by hand. See
+   ```powershell
+   ./.github/scripts/tests/test-run-unity-tests.ps1
+   ./.github/scripts/run-unity-tests.ps1
+   ```
+
+Both suites run unfiltered with `-batchmode -force-d3d11 -buildTarget win64`
+and `-runTests` for each test platform, with a 45-minute timeout per suite.
+In CI, results go under `$env:RUNNER_TEMP\unity-<guid>`. Inspect
+`EditMode.xml`, `PlayMode.xml` and `qa_xr_scene.png` in the
+`unity-test-artifacts` upload. The launcher checks both reports, all seven
+test assemblies, the editor revision, renderer and XR scene screenshot.
+`EditMode.log` and `PlayMode.log` stay on the runner for private diagnostics
+until temporary storage is cleaned. A passing run covers the editor.
+Complete [headset checks](docs/device-testing.md) separately.
+
+Manual runs also start the separate GameCI integration job after unit tests.
+That job still needs its Windows container setup, repository secrets and
+cv-server running on the runner host, with authenticated health at
+`http://localhost:8000/v1/health`. See
 [Continuous integration and releases](#continuous-integration-and-releases).
 
 ### CV Server Tests
@@ -327,7 +359,7 @@ pytest
 
 | Workflow | Runner | Starts on | Output |
 |---|---|---|---|
-| [Unity Tests](.github/workflows/unity-tests.yml) | Self-hosted Windows GPU | Pull requests to `main` that change `Assets/`, `Packages/`, `ProjectSettings/` or `test/` (unit tests); manual runs (unit and cv-server integration tests) | Test results and screenshots |
+| [Unity Tests](.github/workflows/unity-tests.yml) | Standard Windows for script checks, self-hosted Windows GPU for Unity | Same-repository pull requests to `main` changing Unity code, fixtures, the launcher or workflow, plus manual runs with cv-server integration | Test results and screenshots |
 | [Web Tests](.github/workflows/web-tests.yml) | GitHub-hosted Ubuntu | Manual runs | Playwright report |
 | [Spec check](.github/workflows/spec-check.yml) | GitHub-hosted Ubuntu | Every pull request, pushes to `main`, and manual runs | The check's report in the job log |
 | [Quest APK Build](.github/workflows/quest-build.yml) | GitHub-hosted Ubuntu | Manual runs (debug key on any branch, or the release key on `main`) and `v*` tags on `main` (release key) | The APK (or AAB) and its `.sha256`, kept for 7 days; a draft GitHub Release for `v*` tags |
@@ -357,8 +389,8 @@ forks do not receive them.
 
 | Secret | Needed for | Value |
 |---|---|---|
-| `UNITY_EMAIL` | Unity Tests, Quest APK Build | Email address of the Unity ID that holds the licence |
-| `UNITY_PASSWORD` | Unity Tests, Quest APK Build | Password of that Unity ID |
+| `UNITY_EMAIL` | Unity Tests integration job, Quest APK Build | Email address of the Unity ID that holds the licence |
+| `UNITY_PASSWORD` | Unity Tests integration job, Quest APK Build | Password of that Unity ID |
 | `UNITY_SERIAL` | Paid seats only (Pro, Enterprise, Industry) | The seat's serial key; leave it unset for a Personal licence |
 | `ANDROID_KEYSTORE_BASE64` | Quest APK Build, release job only (`v*` tags and release runs) | Release keystore `companion-scan-release.p12`, base64 on one line |
 | `ANDROID_KEYSTORE_PASS` | Release job | Keystore password: at least 20 letters and digits, nothing else |
@@ -372,7 +404,7 @@ random letters and digits, and the release job refuses anything else: GameCI
 passes them on the docker and Unity command lines, and Unity writes them inside
 single quotes into a Gradle build script.
 
-**Unity licence.** Both workflows run GameCI actions (`unity-builder` v6,
+**Unity licence.** The Quest APK build and manual integration job run GameCI actions (`unity-builder` v6,
 `unity-test-runner` v4.4) that download the game-ci CLI release named in
 `cliVersion` and activate Unity with it at the start of each job, returning the
 seat at the end:

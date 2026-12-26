@@ -165,7 +165,7 @@ namespace CompanionScan.Mapping
             hitType = RaycastHitType.Fallback;
 
             // The pixel belongs to a frame: without one there is no ray to cast (and no fallback point).
-            if (frame == null)
+            if (frame == null || !frame.HasValidGeometry || !float.IsFinite(pixel.x) || !float.IsFinite(pixel.y))
             {
                 return false;
             }
@@ -227,6 +227,10 @@ namespace CompanionScan.Mapping
 
         public static Ray BuildRayFromIntrinsics(CaptureFrame frame, Vector2 pixel)
         {
+            if (frame != null && (!frame.HasValidGeometry || !float.IsFinite(pixel.x) || !float.IsFinite(pixel.y)))
+            {
+                return default;
+            }
             if (frame == null || !frame.HasIntrinsics)
             {
                 var origin = frame != null ? frame.cameraPose.position : Vector3.zero;

@@ -310,6 +310,42 @@ namespace CompanionScan.Tests.Editor
             CollectionAssert.AreEqual(new[] { "snap_0003" }, store.Frames.Select(frame => frame.id).ToArray());
         }
 
+        [Test]
+        public void AtCapacity_KeepTranslatedAndTurnedViewsBeforeRepeatedOnes()
+        {
+            var store = NewStore(maxFrames: 3);
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Dropping snap_0002: a later snapshot covers the same view"));
+            for (int i = 0; i < 4; i++)
+            {
+                // The legacy Quest provider has a pose but no lens calibration.
+                var frame = Capture(timestamp: 1 + i, intrinsics: Matrix4x4.zero,
+                    pose: new Pose(i == 0 ? Vector3.zero : Vector3.right, Quaternion.Euler(0, i == 3 ? 10f : 0f, 0)));
+                frame.sessionId = "room";
+                frame.frameIndex = i;
+                store.AddSnapshot(frame, 1f, null);
+            }
+            CollectionAssert.AreEqual(new[] { 0, 2, 3 }, store.Frames.Select(frame => frame.captureFrameIndex));
+        }
+
+        [Test]
+        public void RepeatedViewsMustHaveTheSameLensAndSessionAndMoveForwardInTime()
+        {
+            var store = NewStore();
+            for (int i = 0; i < 5; i++)
+            {
+                var frame = Capture(timestamp: i == 4 ? 1 : 10 + i);
+                frame.sessionId = i == 2 ? "other" : "room";
+                frame.frameIndex = i;
+                if (i == 3) frame.cameraIntrinsics.m00 += 1;
+                store.AddSnapshot(frame, 1f, null);
+            }
+            Assert.IsTrue(store.Frames[1].RepeatsViewOf(store.Frames[0]));
+            for (int i = 2; i < 5; i++)
+            {
+                Assert.IsFalse(store.Frames[i].RepeatsViewOf(store.Frames[0]));
+            }
+        }
+
         // ---- reading and emptying ----
 
         [Test]

@@ -28,11 +28,9 @@
 - Load a simulated scene model so mesh anchors exist (Scene Model / Rooms).
 - The mesh test will be **Inconclusive** if no scene model data is present.
 
-## CI Skip Guidance
-
-- Mesh simulator tests should be excluded in headless CI runs unless the Meta XR
-  Simulator is explicitly launched.
-- Use test filters to skip `MetaSceneMeshSimulatorTests` in CI pipelines.
+The GPU job uses the full PlayMode suite. The mesh test itself records a skip
+when the simulator is absent. A simulator run needs a scene model for the mesh
+test to pass. An inconclusive result fails the job.
 
 3) PlayMode Integration (requires cv-server)
 - CV server connectivity and model endpoints
@@ -54,10 +52,14 @@
 Triggers, runners and repository secrets are summarised in the README under
 [Continuous integration and releases](../README.md#continuous-integration-and-releases).
 
-- Job A: EditMode + PlayMode unit tests (`unity-tests.yml`, self-hosted GPU runner)
-  - Runs on pull requests to `main` that change the Unity project or `test/`,
-    and on manual runs; pull requests from forks are skipped
-  - No external services required
+- Job A runs both Unity suites on the self-hosted Windows GPU runner. See
+  [runner setup and verification](../README.md#ci-self-hosted-gpu-runner)
+  for the licensed editor, desktop session and artifact paths.
+  - Runs on same-repository pull requests to `main` that change the Unity
+    project, `test/`, launcher scripts or workflow, and on manual runs.
+  - Invokes the native editor with graphics enabled and no test filters.
+    An independent GitHub-hosted Windows job checks the PowerShell scripts
+    with fixtures. The GPU results remain a separate check.
 
 - Job B: Integration tests with cv-server (`unity-tests.yml`)
   - Manual runs while the push and nightly triggers stay gated (see
