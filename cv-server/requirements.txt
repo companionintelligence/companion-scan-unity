@@ -14,13 +14,9 @@ python-multipart==0.0.31
 # Pinned to the commits the release-candidate image was built with.
 git+https://github.com/IDEA-Research/GroundingDINO.git@856dde20aee659246248e20734ef9ba5214f5e44
 git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4
-# 5.17.0: no published advisories, and the last release that needs nothing newer than
-# torch 2.5.1, the last torch with CUDA 12.1 wheels. Every 4.x release has advisories fixed
-# only in 5.x. 5.18 adds a torch 2.6 call (torch.accelerator) to its device helper, 5.19
-# makes that call on import, 5.20 and later require torch 2.6, and 5.10.x needs
-# torch.float8_e8m0fnu (torch 2.7). On 5.x, GroundingDINO runs with app/gdino_text_encoder.py,
-# and Florence-2 with transformers' own implementation, from a converted repository with no
-# code in it (app/hub_pins.py).
+# CUDA 12.1 pins torch 2.5.1. Upgrade torch and the CUDA extensions together
+# before moving to transformers 5.25+. The service runs app.main under uvicorn.
+# Do not run the transformers serving CLI with this image (GHSA-p9cj-vqc4-6qf6).
 transformers==5.17.0
 # transformers' Hugging Face stack, at the versions the image was checked with.
 tokenizers==0.23.3

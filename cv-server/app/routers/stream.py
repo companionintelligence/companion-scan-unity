@@ -1,7 +1,9 @@
 import json
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from pydantic import ValidationError
 
+from app.utils.image_utils import InvalidCapture
 from app.pipelines.florence2 import run_florence2
 from app.pipelines.grounded_sam2 import run_grounded_sam2
 from app.pipelines.grounding_dino import run_grounding_dino
@@ -18,23 +20,27 @@ async def stream(websocket: WebSocket) -> None:
     try:
         while True:
             payload = await websocket.receive_text()
-            message = json.loads(payload)
-            mode = message.get("mode", "detect")
-            data = message.get("data", {})
-
-            if mode == "detect":
-                request = DetectRequest(**data)
-                result = run_grounding_dino(request)
-            elif mode == "segment":
-                request = SegmentRequest(**data)
-                result = run_grounded_sam2(request)
-            elif mode == "florence":
-                request = FlorenceRequest(**data)
-                result = run_florence2(request)
-            else:
-                await websocket.send_text(
-                    json.dumps({"error": f"Unsupported mode: {mode}"})
-                )
+            try:
+                message = json.loads(payload)
+                if not isinstance(message, dict) or not isinstance(message.get("data", {}), dict):
+                    await websocket.send_json({"error": "Invalid capture request."})
+                    continue
+                mode = message.get("mode", "detect")
+                data = message.get("data", {})
+                if mode == "detect":
+                    result = run_grounding_dino(DetectRequest(**data))
+                elif mode == "segment":
+                    result = run_grounded_sam2(SegmentRequest(**data))
+                elif mode == "florence":
+                    result = run_florence2(FlorenceRequest(**data))
+                else:
+                    await websocket.send_json({"error": "Unsupported mode: unknown"})
+                    continue
+            except (InvalidCapture, ValidationError, json.JSONDecodeError):
+                await websocket.send_json({"error": "Invalid capture request."})
+                continue
+            except Exception:
+                await websocket.send_json({"error": "Image processing failed."})
                 continue
 
             await websocket.send_text(result.model_dump_json())

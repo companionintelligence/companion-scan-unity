@@ -12,6 +12,7 @@ namespace CompanionScan.Tests.Editor
     {
         private const string ServerConfigAssetPath = "Assets/CompanionScan/Resources/ServerConfig.asset";
 
+        private string _savedUrl, _savedEnvUrl;
         private bool _hadToken;
         private string _savedToken;
         private string _savedEnv;
@@ -20,6 +21,11 @@ namespace CompanionScan.Tests.Editor
         [SetUp]
         public void SetUp()
         {
+            _savedUrl = PlayerPrefs.GetString(ServerConfig.PlayerPrefsBaseUrlKey, null);
+            if (!PlayerPrefs.HasKey(ServerConfig.PlayerPrefsBaseUrlKey)) _savedUrl = null;
+            PlayerPrefs.DeleteKey(ServerConfig.PlayerPrefsBaseUrlKey);
+            _savedEnvUrl = Environment.GetEnvironmentVariable(ServerConfig.EditorServerUrlEnvVar);
+            Environment.SetEnvironmentVariable(ServerConfig.EditorServerUrlEnvVar, ServerConfig.ExampleUrl);
             _hadToken = PlayerPrefs.HasKey(ServerConfig.PlayerPrefsApiTokenKey);
             _savedToken = PlayerPrefs.GetString(ServerConfig.PlayerPrefsApiTokenKey, string.Empty);
             PlayerPrefs.DeleteKey(ServerConfig.PlayerPrefsApiTokenKey);
@@ -35,6 +41,9 @@ namespace CompanionScan.Tests.Editor
         {
             UnityEngine.Object.DestroyImmediate(_config);
 
+            Environment.SetEnvironmentVariable(ServerConfig.EditorServerUrlEnvVar, _savedEnvUrl);
+            if (_savedUrl == null) PlayerPrefs.DeleteKey(ServerConfig.PlayerPrefsBaseUrlKey);
+            else PlayerPrefs.SetString(ServerConfig.PlayerPrefsBaseUrlKey, _savedUrl);
             if (_hadToken)
             {
                 PlayerPrefs.SetString(ServerConfig.PlayerPrefsApiTokenKey, _savedToken);
@@ -91,9 +100,29 @@ namespace CompanionScan.Tests.Editor
         }
 
         [Test]
+        public void NoTokenFollowsAChangeOfServerOrRedirect()
+        {
+            PlayerPrefs.SetString(ServerConfig.PlayerPrefsApiTokenKey, "legacy");
+            Assert.IsFalse(_config.HasApiToken);
+            Assert.IsFalse(PlayerPrefs.HasKey(ServerConfig.PlayerPrefsApiTokenKey));
+            _config.SaveApiTokenOverride("first");
+            Assert.IsFalse(PlayerPrefs.HasKey(ServerConfig.PlayerPrefsApiTokenKey));
+            using var other = new UnityWebRequest("https://other.example/v1/detect", "POST");
+            Assert.Throws<InvalidOperationException>(() => _config.ApplyAuthorization(other));
+            Assert.IsNull(other.GetRequestHeader("Authorization"));
+            Assert.AreEqual(0, other.redirectLimit);
+            int version = _config.SessionVersion;
+            _config.SaveBaseUrlOverride("https://other.example");
+            Assert.IsFalse(_config.HasApiToken);
+            _config.SaveBaseUrlOverride(ServerConfig.ExampleUrl);
+            Assert.IsFalse(_config.IsCurrent(ServerConfig.ExampleUrl, version));
+            Assert.IsFalse(_config.HasApiToken);
+        }
+
+        [Test]
         public void ShippedAsset_HoldsNoToken()
         {
-            // The token lives in PlayerPrefs only; the asset has no field for it.
+            // Runtime credentials are never serialized.
             StringAssert.DoesNotContain("token", File.ReadAllText(ServerConfigAssetPath).ToLowerInvariant());
         }
 

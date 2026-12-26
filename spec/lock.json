@@ -1,0 +1,517 @@
+{
+  "schema_version": 1,
+  "specs": {
+    "spec/consent/index.md": {
+      "@document": "398c073759b6f45b40c75750c56c916d919668234e8940425e76a2eb95b28470",
+      "## Story: Ask before snapshots go to a server": "a43d2acec8cb24f3a2b5851c0fe04376ac6294fd6d59260479cdf370f5eed615",
+      "Story: Ask before snapshots go to a server / What the model tracks": {
+        "prose": "c8ffccf20c4e55a7f73c7f870de1cb7a6887cfcd4a311018f2226dd3813d6201",
+        "quint": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+      },
+      "Story: Ask before snapshots go to a server / Opening the settings closes the notice without an answer": {
+        "prose": "9197b61e150ebc34582150721cc3e4dd9e9b3332cf2d83c9b994b28481e7e325",
+        "quint": "66bdeb3adf223f2b1f289fb9ca4eb5c278f69a7928f19d45d9ceb0bf4d266044",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / Saving a server keeps the agreement for the old one": {
+        "prose": "97a1a979a647ef09f1b90a5dbdde908bb062aa10285bf4caf8a3de306a29b657",
+        "quint": "189569942f75ac22bd5709a543b0637a1c69e9c4ee7f90040026b0e356a9ef52",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / The agreement can be withdrawn in the settings": {
+        "prose": "1b920936db2c06d62c7912d659345b1b78c82d9416a2c5371d5ea3c2621a83c3",
+        "quint": "d0499e7c2c69c62414707838320ed40a2eb92f946389ca2dc43a5dd2c71f695c",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / A capture reads Space Setup before its CV step": {
+        "prose": "97a08d53b084f46369d732752fea9db49870904a0e7e2a5466e4f68685ada9a9",
+        "quint": "d09c4978b74f0fc47ea21dd05904ba42e7e0f617db339bdb55bd504777e2458d",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / The CV step goes on only with the agreement for the server in use, and otherwise asks": {
+        "prose": "5cafaab2822eefdaba4498ad1c3ef793fbf84ea90df5ffc642c4583ef5b00008",
+        "quint": "19db44d54cff0b41ca925196fd29596d7f104681c6b4787103cc37d52b3deb89",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "CV_STEPS (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / Agreeing records the server the notice names and runs the CV step again": {
+        "prose": "37bb21445ad0c72a9500ca9c47f41d1f50689687f308820a1421fb2d314c8720",
+        "quint": "9276ed8dfafa74d0ec27a70ab7c28448e033659706e5bca7f41e6eea43719ef3",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "CV_STEPS (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "cvStep (Story: Ask before snapshots go to a server / The CV step goes on only with the agreement for the server in use, and otherwise asks)": "19db44d54cff0b41ca925196fd29596d7f104681c6b4787103cc37d52b3deb89",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / Declining closes the notice and sends nothing": {
+        "prose": "b2755ec60a1d0910fbfc1ba1a0c85cc9dde042b6e397b94e0bf9d9efd42a2da0",
+        "quint": "9574792a87274f1d8af71287cc9f7377efcf5d52a3d768ac171bade061dad1bd",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / The notice and the settings are never open together": {
+        "prose": "285899d2fb6884ef5aa4ef4b28abc68635a4f0cec69f20eac0e2257257f25443",
+        "quint": "65563b35726dc770c2fd653a120180b3cb04e10f0ec33d45bf6e1a62f07f16e9",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / An open notice names the server in use": {
+        "prose": "9ded17cd474eff92a4e8dc358bc2d648aad591f75c822d7d49255aa589b2cdab",
+        "quint": "50b96f2d5ea3e1c95251f0aa11a66660076f98cf2440f773457729648b104cb8",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / Some run shows the notice": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "785b8f9c3d3567b73a784dbd28d7de38ff5b864c5741c905670b9cf39a3a4877",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Ask before snapshots go to a server / Some run asks again after the server changes": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "bf4a586bf026c4859e910297877c5fd4475696cc5510b2ce22b5923aad44f87c",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "## Story: Every attempt checks the agreement": "367f5a98ff4d3d84240d74e8b1f69df002114a61f50a2fcbf7c22d904e63ab06",
+      "Story: Every attempt checks the agreement / Each image request reads the server in use and checks the agreement before it sends": {
+        "prose": "d9b8f3cb5f1a4b76b09f3573a94fde581160e9bb67834b23e7440c8b5484a836",
+        "quint": "ef30a21b8a708786f6938913226057cdce061c80238d48fbf6b5ea80fedacfd7",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Every attempt checks the agreement / A reply ends the request, or leaves it to retry while attempts remain": {
+        "prose": "b94f70a3519fe8bced87cfc6296c43b95f86f30033c66545356a7e079e933405",
+        "quint": "1587776c7a5105489abb7d1b26b4fcf3d251130b4a1080b435d0bc72ded4d67d",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "phaseAfter (Story: Every attempt checks the agreement / Each image request reads the server in use and checks the agreement before it sends)": "ef30a21b8a708786f6938913226057cdce061c80238d48fbf6b5ea80fedacfd7",
+          "Reply (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "RETRIES (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Every attempt checks the agreement / A retry checks the agreement again before it sends": {
+        "prose": "76a66b65f38c62d3b91bf654b914a5058957d1d91959b66ed3650f0d29eca0f1",
+        "quint": "b6e8c077a86fc19389ec802a865348c97d668881be357e32fa6da2b46a04f777",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "phaseAfter (Story: Every attempt checks the agreement / Each image request reads the server in use and checks the agreement before it sends)": "ef30a21b8a708786f6938913226057cdce061c80238d48fbf6b5ea80fedacfd7",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Every attempt checks the agreement / An image leaves only for the server the agreement names at that moment": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "ca1fe9dfe81f10b92046dcbcb89831b08ef39c9abcfaf0193aed6bf29091afea",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Every attempt checks the agreement / A request makes at most three attempts": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "0620d528458876010c9c762731ca540983714acd1b5b2aed4d7faa8154a7a698",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "RETRIES (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Every attempt checks the agreement / Some run sends a snapshot": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "2e7a51671ba09c7e567062b21d9a885f5bcf5841b41376c90fe72b356dd4b210",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      },
+      "Story: Every attempt checks the agreement / Some run sends a retry": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "ac7e493cf655472aa975f71cb358b7dbd5671ec2ed6c40df8cd40f909f12e437",
+        "deps": {
+          "Consent (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Idle (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "NotRetryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Phase (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Retryable (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Sending (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Starting (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38",
+          "Success (Story: Ask before snapshots go to a server / What the model tracks)": "9cc8790995b6d554013998c511b0570a57f41713aabe06895932391559e32a38"
+        }
+      }
+    },
+    "spec/permission/index.md": {
+      "@document": "5922e300525b9aea28a71e19fff817cccc127fe5351fabf059e15dc4a7dfd354",
+      "## Story: Run the camera only with its permissions": "34f47a6f9593c6a685a60d6472912dce1477e5fc796061b93e30be22fe39673f",
+      "Story: Run the camera only with its permissions / What the model tracks": {
+        "prose": "b72a726fb25619f20a805022d065a1681622aee431c6e073b8ef15e4bac0552a",
+        "quint": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+      },
+      "Story: Run the camera only with its permissions / A grant made in the headset settings is seen at the next check": {
+        "prose": "88cb07de88d7fec798e0ef68939d68c02d847d62c41fe19a0128b81be4e92bd9",
+        "quint": "a23b44dfd46cb2064f20a265486e6b0c03f4930e10cff439627665e1b6329c09",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / One request at a time, and none after a grant or a denial": {
+        "prose": "7be91a7b827122d4ba9ffe20bec865aa234b6b5d249cd16e2a41bc0d2e6d8212",
+        "quint": "3cc1a49b410b73a11b1a7b9fce37848037a0654c59c53edefdc0dc03762d6828",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "refreshed (Story: Run the camera only with its permissions / A grant made in the headset settings is seen at the next check)": "a23b44dfd46cb2064f20a265486e6b0c03f4930e10cff439627665e1b6329c09",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / Starting capture switches the camera on, or asks": {
+        "prose": "60da26c397d41a04c0e0ad32c4198a3e373b29568037440c41dc27d62036431e",
+        "quint": "49848f844ed3713cac3432641f35ded31518154d1087e520c29b294312939b99",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "granted (Story: Run the camera only with its permissions / A grant made in the headset settings is seen at the next check)": "a23b44dfd46cb2064f20a265486e6b0c03f4930e10cff439627665e1b6329c09",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "refreshed (Story: Run the camera only with its permissions / A grant made in the headset settings is seen at the next check)": "a23b44dfd46cb2064f20a265486e6b0c03f4930e10cff439627665e1b6329c09",
+          "requested (Story: Run the camera only with its permissions / One request at a time, and none after a grant or a denial)": "3cc1a49b410b73a11b1a7b9fce37848037a0654c59c53edefdc0dc03762d6828",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / The request's answers combine into one answer for both permissions": {
+        "prose": "b4cb8a83a54568bde6bb57cd3004ad6b9d014eaac99f5585e3bb84c97f780149",
+        "quint": "0c4f49aed017672616236c26907e3acab57f66cda24d146fdf4c5c88ac661e79",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Answer (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / The user can allow the cameras in the headset settings": {
+        "prose": "54bc26e29e092e59c49ee5dc136c30046f3bec1b3b475ee301fe217ad7597ffc",
+        "quint": "22558b3addf4974c81fe49dcfb3cc8964581e6f228d4fa3d2a79957f72f27e4b",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / A waiting camera switches on once the permissions are granted": {
+        "prose": "0f4469ba9064d9371eef7f73165aaf5fd2ef4dd6dd310281460c24610378978e",
+        "quint": "ce977b53a301e8c0c7655ead6f95bac03b669a4fab8de5a43a9bea5b14d99742",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "granted (Story: Run the camera only with its permissions / A grant made in the headset settings is seen at the next check)": "a23b44dfd46cb2064f20a265486e6b0c03f4930e10cff439627665e1b6329c09",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "refreshed (Story: Run the camera only with its permissions / A grant made in the headset settings is seen at the next check)": "a23b44dfd46cb2064f20a265486e6b0c03f4930e10cff439627665e1b6329c09",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / A capture that wants a frame while the camera waits asks again": {
+        "prose": "e9173510ab5b29225c1629c6bec3fff445fddb060135c2a11fcce751376a1da3",
+        "quint": "eb5bcded5fc028bd9dcd60cfece4dc97f8191517a88dc4d9e4cddc20c30ccd87",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "refreshed (Story: Run the camera only with its permissions / A grant made in the headset settings is seen at the next check)": "a23b44dfd46cb2064f20a265486e6b0c03f4930e10cff439627665e1b6329c09",
+          "requested (Story: Run the camera only with its permissions / One request at a time, and none after a grant or a denial)": "3cc1a49b410b73a11b1a7b9fce37848037a0654c59c53edefdc0dc03762d6828",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / The camera runs only while the headset holds both permissions": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "f3c7cb3ccadfaaf3a5e90194651e0a163eb97868a5c5fd4e047e8f9e4a852ea3",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / The camera runs only while capture is wanted": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "08704b57d519a7f43b4d880a56efdba1fd3e2e3ac1ffb32fa78d343b4c522d6e",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / The app never takes a permission for granted that the headset does not hold": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "b0c3925f010e191f6979c6320205dfb7a2bcebaa7efc6c3c56a79136099531ae",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / No dialog opens after a denial in the same session": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "8ea15990dc3334e2602320e2a36fd927762b4e5b6d3be878f7f599638f3bc74a",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / Some run switches the camera on": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "6ae30ac98d31444596e97fbb4eca67f166bc30a10db46896702c9388197587c5",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / Some run asks again after a dismissed dialog": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "a6cd4b51f3d4488ddcd4e67d83d1f32621ce96f5596211a27c3168eed8b77e41",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      },
+      "Story: Run the camera only with its permissions / Some run switches the camera on after a denial": {
+        "prose": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "quint": "125028d290fa0aabb5d48291daac8cba895f73457b3fd1d157ec090f62c5bf4b",
+        "deps": {
+          "Allow (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Camera (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Denied (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Deny (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Dismiss (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Granted (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Known (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Permission (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Requesting (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a",
+          "Unknown (Story: Run the camera only with its permissions / What the model tracks)": "20b826e933af1a4973b587e01b908fe06b11cf416f291125c314be6e0b0aad2a"
+        }
+      }
+    }
+  },
+  "contracts": {},
+  "unproved": {}
+}

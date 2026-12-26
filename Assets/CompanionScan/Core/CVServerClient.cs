@@ -74,6 +74,7 @@ namespace CompanionScan.Core
                 throw new Exception(policyError);
             }
 
+            int version = _config.SessionVersion;
             var url = baseUrl.TrimEnd('/') + endpoint;
             var json = JsonConvert.SerializeObject(payload);
             int retries = Mathf.Max(0, _config != null ? _config.retryCount : 0);
@@ -86,7 +87,7 @@ namespace CompanionScan.Core
                 // Checked before every attempt, retries included: Settings can withdraw the
                 // agreement or change the server at any time. Whoever calls this client, no image
                 // leaves without the agreement for this server.
-                if (!CaptureConsent.IsGrantedFor(baseUrl))
+                if (!_config.IsCurrent(baseUrl, version) || !CaptureConsent.IsGrantedFor(baseUrl))
                 {
                     throw new CaptureConsentRequiredException(baseUrl);
                 }
@@ -104,7 +105,9 @@ namespace CompanionScan.Core
                     await Task.Yield();
                 }
 
-                if (request.result == UnityWebRequest.Result.Success)
+                if (!_config.IsCurrent(baseUrl, version) || !CaptureConsent.IsGrantedFor(baseUrl))
+                    throw new CaptureConsentRequiredException(baseUrl);
+                if (request.result == UnityWebRequest.Result.Success && request.responseCode >= 200 && request.responseCode < 300)
                 {
                     return JsonConvert.DeserializeObject<T>(request.downloadHandler.text);
                 }

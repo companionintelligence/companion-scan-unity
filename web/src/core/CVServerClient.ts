@@ -53,7 +53,10 @@ export class CVServerClient {
     jpegBlob: Blob,
     prompt: string,
   ): Promise<DetectionResult> {
+    const target = this.config.captureDestination();
+    if (!target) throw new Error('Allow sending to a verified server first.');
     const image = await blobToBase64(jpegBlob);
+    if (target !== this.config.captureDestination()) throw new Error('Capture destination changed.');
     return this.postJson<DetectionResult>('/v1/detect', {
       image,
       prompt,
@@ -68,7 +71,10 @@ export class CVServerClient {
     prompt: string,
     groundingModel = 'grounding_dino',
   ): Promise<SegmentationResult> {
+    const target = this.config.captureDestination();
+    if (!target) throw new Error('Allow sending to a verified server first.');
     const image = await blobToBase64(jpegBlob);
+    if (target !== this.config.captureDestination()) throw new Error('Capture destination changed.');
     return this.postJson<SegmentationResult>('/v1/segment', {
       image,
       prompt,
@@ -86,7 +92,10 @@ export class CVServerClient {
     task: string,
     textInput = '',
   ): Promise<FlorenceResult> {
+    const target = this.config.captureDestination();
+    if (!target) throw new Error('Allow sending to a verified server first.');
     const image = await blobToBase64(jpegBlob);
+    if (target !== this.config.captureDestination()) throw new Error('Capture destination changed.');
     return this.postJson<FlorenceResult>('/v1/florence', {
       image,
       task,
@@ -99,6 +108,8 @@ export class CVServerClient {
     const baseUrl = this.config.resolveBaseUrl().replace(/\/$/, '');
     try {
       const res = await fetch(`${baseUrl}/v1/health`, {
+        redirect: 'error',
+        credentials: 'omit',
         signal: AbortSignal.timeout(this.config.requestTimeoutMs),
       });
       return res.ok;
@@ -110,8 +121,9 @@ export class CVServerClient {
   // ── Internal ─────────────────────────────────────────────────────────────
 
   private async postJson<T>(endpoint: string, body: unknown): Promise<T> {
-    const baseUrl = this.config.resolveBaseUrl().replace(/\/$/, '');
-    if (!baseUrl) throw new Error('CV server base URL is not configured.');
+    const target = this.config.captureDestination();
+    if (!target) throw new Error('Capture destination changed.');
+    const baseUrl = target.url;
 
     const url = `${baseUrl}${endpoint}`;
     const { retryCount, retryDelayMs, requestTimeoutMs } = this.config;
@@ -119,8 +131,11 @@ export class CVServerClient {
     let lastError: Error = new Error('Unknown error');
 
     for (let attempt = 0; attempt <= Math.max(0, retryCount); attempt++) {
+      if (target !== this.config.captureDestination()) throw new Error('Capture destination changed.');
       try {
         const res = await fetch(url, {
+          redirect: 'error',
+          credentials: 'omit',
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
@@ -131,7 +146,9 @@ export class CVServerClient {
           throw new Error(`CV server returned HTTP ${res.status}: ${res.statusText}`);
         }
 
-        return (await res.json()) as T;
+        const result = (await res.json()) as T;
+        if (target !== this.config.captureDestination()) throw new Error('Capture destination changed.');
+        return result;
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
         if (attempt < retryCount) {

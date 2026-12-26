@@ -189,7 +189,16 @@ export class XRScene {
   // ── Actions wired to DOM buttons and controller ───────────────────────────
 
   async doCapture(): Promise<void> {
+    const target = this.serverConfig.captureDestination();
+    if (!target) {
+      this.hud.setStatus('Allow sending in Server Settings first', '#ffd700');
+      return;
+    }
     const frame = await this.buildCaptureFrame();
+    if (target !== this.serverConfig.captureDestination()) {
+      this.hud.setStatus('Capture cancelled. Server settings changed.', '#ffd700');
+      return;
+    }
     if (!frame) {
       this.hud.setStatus('No camera frame', '#ff6666');
       return;
@@ -198,6 +207,7 @@ export class XRScene {
   }
 
   async doSaveExport(): Promise<void> {
+    const target = this.serverConfig.captureDestination();
     this.hud.setStatus('Exporting…', '#ffd700');
     try {
       const { gltfBlob, extras } = await this.gltfExporter.exportScene(
@@ -206,7 +216,7 @@ export class XRScene {
         this.pipeline.currentState.sessionId,
       );
 
-      const uploaded = await this.gltfExporter.uploadGltf(
+      const uploaded = target && target === this.serverConfig.captureDestination() && await this.gltfExporter.uploadGltf(
         gltfBlob,
         extras,
         this.serverConfig,

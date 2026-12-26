@@ -29,6 +29,12 @@ namespace CompanionScan.Export
                 return false;
             }
 
+            int version = serverConfig.SessionVersion;
+            if (!CaptureConsent.IsGrantedFor(baseUrl))
+            {
+                Debug.LogWarning("Export kept locally. Confirm the destination before upload.");
+                return false;
+            }
             if (!File.Exists(gltfPath))
             {
                 Debug.LogError($"GltfSyncClient: glTF not found: {gltfPath}");
@@ -61,6 +67,7 @@ namespace CompanionScan.Export
             }
 
             using var request = UnityWebRequest.Post(url, form);
+            request.timeout = System.Math.Max(1, serverConfig.requestTimeoutSeconds);
             serverConfig.ApplyAuthorization(request);
             var operation = request.SendWebRequest();
             while (!operation.isDone)
@@ -68,7 +75,8 @@ namespace CompanionScan.Export
                 await Task.Yield();
             }
 
-            if (request.result != UnityWebRequest.Result.Success)
+            if (!serverConfig.IsCurrent(baseUrl, version) || !CaptureConsent.IsGrantedFor(baseUrl)) return false;
+            if (request.result != UnityWebRequest.Result.Success || request.responseCode < 200 || request.responseCode >= 300)
             {
                 Debug.LogError($"GltfSyncClient: upload failed: {ServerConfig.DescribeServerError(request.responseCode, request.error)}");
                 return false;

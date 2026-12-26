@@ -32,13 +32,13 @@ def _prepare_grounding_dino_input(image: Image.Image) -> Tuple[np.ndarray, "torc
 
 
 def run_grounding_dino(request: DetectRequest) -> DetectResponse:
+    image = decode_base64_image(request.image, max_side=request.max_side)
     if predict is None:
         raise RuntimeError("GroundingDINO inference is not available.")
 
     mm = ModelManager.get_instance()
     mm.load_grounding_dino()
 
-    image = decode_base64_image(request.image, max_side=request.max_side)
     _, image_tensor = _prepare_grounding_dino_input(image)
 
     model = mm.gdino_model
