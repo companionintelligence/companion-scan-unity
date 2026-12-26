@@ -43,10 +43,10 @@ namespace CompanionScan.Replay.Tests
                 CaptureConsent.PlayerPrefsVersionKey, CaptureConsent.PlayerPrefsAgreedAtKey, CaptureConsent.PlayerPrefsServerUrlKey);
             _server = new MockCvServer(Token);
             PlayerPrefs.SetString(ServerConfig.PlayerPrefsBaseUrlKey, _server.Url);
-            PlayerPrefs.SetString(ServerConfig.PlayerPrefsApiTokenKey, Token);
 
             _config = ScriptableObject.CreateInstance<ServerConfig>();
             _config.baseUrl = _server.Url;
+            _config.SaveApiTokenOverride(Token);
             _config.retryCount = 0;
             _config.requestTimeoutSeconds = 10;
             CaptureConsent.Grant(_server.Url);

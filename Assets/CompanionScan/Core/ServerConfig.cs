@@ -25,7 +25,7 @@ namespace CompanionScan.Core
         public const string PlayerPrefsTextThresholdKey = "CompanionScan.TextThreshold";
 
         /// <summary>
-        /// PlayerPrefs key of the CV server's API token (sent as "Authorization: Bearer").
+        /// Legacy plaintext key, retained only to remove an old value.
         /// The token is entered in-headset and never stored in this asset, so no build ships one.
         /// </summary>
         public const string PlayerPrefsApiTokenKey = "CompanionScan.ServerApiToken";
@@ -81,66 +81,73 @@ namespace CompanionScan.Core
         /// <summary>True when a server URL is configured from any source.</summary>
         public bool HasBaseUrl => !string.IsNullOrWhiteSpace(ResolveBaseUrl());
 
-        /// <summary>
-        /// API token for the CV server: the PlayerPrefs override, then (Editor only) the
-        /// <see cref="EditorApiTokenEnvVar"/> environment variable. Empty when none is set.
-        /// </summary>
-        public string ResolveApiToken()
+        [NonSerialized] private string sessionToken;
+        [NonSerialized] private string tokenServer;
+        [NonSerialized] private int sessionVersion;
+        public int SessionVersion => sessionVersion;
+
+        // Old tokens have no trustworthy destination. Do not silently migrate or replay one.
+        private static void RemoveLegacyToken()
         {
-            var stored = PlayerPrefs.GetString(PlayerPrefsApiTokenKey, string.Empty);
-            if (!string.IsNullOrWhiteSpace(stored))
-            {
-                return stored.Trim();
-            }
-
-#if UNITY_EDITOR
-            var envToken = Environment.GetEnvironmentVariable(EditorApiTokenEnvVar);
-            if (!string.IsNullOrWhiteSpace(envToken))
-            {
-                return envToken.Trim();
-            }
-#endif
-
-            return string.Empty;
-        }
-
-        /// <summary>True when an API token is configured from any source.</summary>
-        public bool HasApiToken => !string.IsNullOrWhiteSpace(ResolveApiToken());
-
-        /// <summary>Persist the API token entered in-headset; an empty value removes it.</summary>
-        public void SaveApiTokenOverride(string token)
-        {
-            var trimmed = (token ?? string.Empty).Trim();
-            if (trimmed.Length == 0)
-            {
-                PlayerPrefs.DeleteKey(PlayerPrefsApiTokenKey);
-            }
-            else
-            {
-                PlayerPrefs.SetString(PlayerPrefsApiTokenKey, trimmed);
-            }
-
-            PlayerPrefs.Save();
-        }
-
-        /// <summary>Remove the stored API token.</summary>
-        public void ClearApiTokenOverride()
-        {
+            if (!PlayerPrefs.HasKey(PlayerPrefsApiTokenKey)) return;
             PlayerPrefs.DeleteKey(PlayerPrefsApiTokenKey);
             PlayerPrefs.Save();
         }
 
-        /// <summary>
-        /// Adds "Authorization: Bearer &lt;token&gt;" to <paramref name="request"/> when a token is
-        /// configured. The CV server requires it on every route (cv-server/app/auth.py).
-        /// </summary>
+        private void OnEnable() => RemoveLegacyToken();
+
+        public string ResolveApiToken()
+        {
+            RemoveLegacyToken();
+            if (!TryNormalizeBaseUrl(ResolveBaseUrl(), out var current, out _)) return string.Empty;
+            if (sessionToken != null)
+                return current == tokenServer ? sessionToken : string.Empty;
+#if UNITY_EDITOR
+            // The editor's token belongs only to the editor's explicitly configured server.
+            if (TryNormalizeBaseUrl(Environment.GetEnvironmentVariable(EditorServerUrlEnvVar), out var server, out _)
+                && server == current && !PlayerPrefs.HasKey(PlayerPrefsBaseUrlKey))
+                return (Environment.GetEnvironmentVariable(EditorApiTokenEnvVar) ?? "").Trim();
+#endif
+            return string.Empty;
+        }
+
+        public bool HasApiToken => !string.IsNullOrWhiteSpace(ResolveApiToken());
+
+        /// <summary>Keep a credential for this server only, in memory until the app exits.</summary>
+        public void SaveApiTokenOverride(string token)
+        {
+            ClearApiTokenOverride();
+            var value = (token ?? "").Trim();
+            if (value.Length == 0 || value.Contains("\r") || value.Contains("\n")) return;
+            if (!TryNormalizeBaseUrl(ResolveBaseUrl(), out var server, out _) || !IsUrlAllowed(server, out _)) return;
+            tokenServer = server;
+            sessionToken = value;
+        }
+
+        public void ClearApiTokenOverride()
+        {
+            sessionVersion++;
+            sessionToken = string.Empty;
+            tokenServer = null;
+            RemoveLegacyToken();
+        }
+
+        public bool IsCurrent(string server, int version)
+        {
+            return sessionVersion == version && string.Equals(ResolveBaseUrl(), server, StringComparison.Ordinal);
+        }
+
         public void ApplyAuthorization(UnityWebRequest request)
         {
+            if (request == null) throw new ArgumentNullException(nameof(request));
+            request.redirectLimit = 0;
+            if (!TryNormalizeBaseUrl(ResolveBaseUrl(), out var server, out _) || !IsUrlAllowed(server, out _)
+                || !Uri.TryCreate(request.url, UriKind.Absolute, out var url)
+                || !string.IsNullOrEmpty(url.UserInfo) || !string.IsNullOrEmpty(url.Query) || !string.IsNullOrEmpty(url.Fragment)
+                || !url.GetLeftPart(UriPartial.Path).StartsWith(server + "/v1/", StringComparison.Ordinal))
+                throw new InvalidOperationException("Request is outside the selected CV server.");
             var token = ResolveApiToken();
-            if (request != null && token.Length > 0)
-            {
-                request.SetRequestHeader("Authorization", "Bearer " + token);
-            }
+            if (token.Length > 0) request.SetRequestHeader("Authorization", "Bearer " + token);
         }
 
         /// <summary>Error text for an HTTP status from the CV server, with a hint for auth failures.</summary>
@@ -166,6 +173,7 @@ namespace CompanionScan.Core
         /// <summary>Persist a server URL override (already normalized and validated).</summary>
         public void SaveBaseUrlOverride(string url)
         {
+            if (ResolveBaseUrl() != url) ClearApiTokenOverride();
             PlayerPrefs.SetString(PlayerPrefsBaseUrlKey, url ?? string.Empty);
             PlayerPrefs.Save();
         }
@@ -173,6 +181,7 @@ namespace CompanionScan.Core
         /// <summary>Remove the URL override so the serialized default applies again.</summary>
         public void ClearBaseUrlOverride()
         {
+            ClearApiTokenOverride();
             PlayerPrefs.DeleteKey(PlayerPrefsBaseUrlKey);
             PlayerPrefs.Save();
         }

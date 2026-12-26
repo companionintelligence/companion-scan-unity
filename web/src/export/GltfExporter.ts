@@ -89,7 +89,7 @@ export class GltfExporter {
     config: ServerConfig,
     filename = 'scan.gltf',
   ): Promise<boolean> {
-    const baseUrl = config.resolveBaseUrl().replace(/\/$/, '');
+    const baseUrl = config.captureDestination()?.url;
     if (!baseUrl) {
       console.error('[GltfExporter] Base URL not configured.');
       return false;
@@ -102,6 +102,8 @@ export class GltfExporter {
     try {
       const res = await fetch(`${baseUrl}/v1/gltf`, {
         method: 'POST',
+        redirect: 'error',
+        credentials: 'omit',
         body: form,
         signal: AbortSignal.timeout(30_000),
       });

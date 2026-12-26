@@ -23,7 +23,7 @@ namespace CompanionScan.UI
     /// settings closes it without agreeing: the server cannot change behind it.
     ///
     /// The CV server requires a bearer token on every route. The token is typed with the
-    /// system keyboard in secure mode, stored only as a PlayerPrefs override (see
+    /// system keyboard in secure mode, kept only in memory for this server (see
     /// <see cref="ServerConfig.ResolveApiToken"/>) and never shown: the panel only says
     /// whether one is set.
     ///
@@ -291,7 +291,9 @@ namespace CompanionScan.UI
             }
 
             config.SaveApiTokenOverride(token);
-            SetStatus(config.HasApiToken ? "API token saved." : "API token removed.", false);
+            if (!string.IsNullOrWhiteSpace(token) && !config.HasApiToken)
+                SetStatus("Set a valid server URL before entering a token.", true);
+            else SetStatus(config.HasApiToken ? "API token set until app exit." : "API token removed.", false);
         }
 
         /// <summary>Secondary thumbstick: sign in, or sign out when already signed in.</summary>

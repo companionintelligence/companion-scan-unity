@@ -15,6 +15,29 @@ let initialised = false;
 const launchOverlay = document.getElementById('launch-overlay')!;
 const canvasContainer = document.getElementById('xr-canvas') as HTMLDivElement;
 const inputBaseUrl = document.getElementById('input-base-url') as HTMLInputElement;
+const send = document.getElementById('send-captures') as HTMLInputElement;
+const notice = document.getElementById('send-notice')!;
+function revokeSending(): void {
+  send.checked = false;
+  config.allowSending(false);
+  notice.textContent = 'Uploads off. Exports download locally.';
+}
+inputBaseUrl.addEventListener('input', revokeSending);
+window.addEventListener('storage', event => {
+  if (event.key === null || event.key === ServerConfig.LocalStorageKey) revokeSending();
+});
+window.addEventListener('pagehide', revokeSending);
+send.addEventListener('change', () => {
+  if (!send.checked) return revokeSending();
+  try {
+    readConfig();
+    config.allowSending(true);
+    notice.textContent = 'Sending to ' + config.resolveBaseUrl();
+  } catch (error) {
+    revokeSending();
+    notice.textContent = error instanceof Error ? error.message : 'Check the server address.';
+  }
+});
 const inputBoxThresh = document.getElementById('input-box-thresh') as HTMLInputElement;
 const inputTextThresh = document.getElementById('input-text-thresh') as HTMLInputElement;
 const fileInputMapping = document.getElementById('input-mapping-file') as HTMLInputElement;
@@ -36,6 +59,7 @@ function readConfig(): ServerConfig {
 
 // Pre-fill inputs from stored config
 window.addEventListener('DOMContentLoaded', () => {
+  revokeSending();
   inputBaseUrl.value = config.resolveBaseUrl();
   inputBoxThresh.value = String(config.boxThreshold);
   inputTextThresh.value = String(config.textThreshold);
