@@ -528,10 +528,17 @@ namespace CompanionScan.Mapping
             }
 
             var frame = cameraFrame.Jpeg;
-
-            Debug.Log($"[Pipeline-CV] Captured frame ({frame.Length} bytes). Starting CV pipelineâ€¦");
-            EnsureFrameTexture(frame);
+            if (!TryDecodeFrame(cameraFrame))
+            {
+                Debug.LogWarning("[Pipeline-CV] Invalid image or frame dimensions. Nothing was sent.");
+                return;
+            }
             var capture = BuildCaptureFrame(cameraFrame);
+            if (!capture.HasValidGeometry || !double.IsFinite(cameraFrame.Timestamp))
+            {
+                Debug.LogWarning("[Pipeline-CV] Invalid camera pose, lens or timestamp. Nothing was sent.");
+                return;
+            }
             _lastCaptureHadIntrinsics = capture.HasIntrinsics;
             _lastFallbackHits = 0;
             if (!_lastCaptureHadIntrinsics && !_loggedMissingIntrinsics)
@@ -728,13 +735,23 @@ namespace CompanionScan.Mapping
             return GroundingDinoFallbackPrompt;
         }
 
-        private void EnsureFrameTexture(byte[] jpegBytes)
+        private bool TryDecodeFrame(CameraFrame source)
         {
+            var jpegBytes = source.Jpeg;
+            if (jpegBytes == null || jpegBytes.Length < 4 || jpegBytes[0] != 0xff || jpegBytes[1] != 0xd8 ||
+                jpegBytes[jpegBytes.Length - 2] != 0xff || jpegBytes[jpegBytes.Length - 1] != 0xd9)
+            {
+                return false;
+            }
             if (_frameTexture == null)
             {
                 _frameTexture = new Texture2D(2, 2, TextureFormat.RGB24, false);
             }
-            _frameTexture.LoadImage(jpegBytes);
+            // LoadImage can fail with the previous texture still present. A provider may omit
+            // dimensions (zero), but any dimensions it supplies must describe this exact image.
+            return _frameTexture.LoadImage(jpegBytes) &&
+                   (source.Width == 0 || source.Width == _frameTexture.width) &&
+                   (source.Height == 0 || source.Height == _frameTexture.height);
         }
 
         private CaptureFrame BuildCaptureFrame(CameraFrame source)
@@ -843,7 +860,7 @@ namespace CompanionScan.Mapping
         private bool TryMakePin(string label, float score, float[] bbox, string prompt, CaptureFrame capture, out PendingPin made)
         {
             made = default;
-            if (bbox == null || bbox.Length < 4)
+            if (!float.IsFinite(score) || bbox == null || bbox.Length < 4)
             {
                 return false;
             }

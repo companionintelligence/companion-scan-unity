@@ -22,6 +22,10 @@ namespace CompanionScan.Core
             float y1 = bbox[1];
             float x2 = bbox[2];
             float y2 = bbox[3];
+            if (!float.IsFinite(x1) || !float.IsFinite(y1) || !float.IsFinite(x2) || !float.IsFinite(y2))
+            {
+                return false;
+            }
 
             // A far corner a hair past 1 is a normalized box with float error (a box that reaches the edge of
             // the image), not a pixel box one pixel wide; it is clamped to 1 below.

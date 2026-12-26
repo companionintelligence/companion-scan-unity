@@ -6,6 +6,14 @@ namespace CompanionScan.Tests
 {
     public class BoundingBoxUtilsTests
     {
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        [TestCase(float.NegativeInfinity)]
+        public void TryNormalize_RejectsNonFiniteCornersBeforeClamping(float value)
+        {
+            Assert.IsFalse(BoundingBoxUtils.TryNormalize(new[] { 0f, 0f, value, 1f }, 640, 480, out _));
+        }
+
         [Test]
         public void TryNormalize_AlreadyNormalized_ReturnsSameRect()
         {

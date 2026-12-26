@@ -8,6 +8,8 @@ namespace CompanionScan.Mapping
     public class SnapshotFrame
     {
         public string id;
+        public string captureSessionId;
+        public int captureFrameIndex;
         public double timestamp;
         public byte[] jpegBytes;
         public int imageWidth;
@@ -17,6 +19,19 @@ namespace CompanionScan.Mapping
         public float frustumDistance;
         public Vector3[] frustumCorners;
         public Matrix4x4 cameraIntrinsics;
+
+        // Treat repeated captures from a nearly static camera as redundant. A different lens,
+        // session, backwards clock or unknown ordering starts a fresh sequence. Two cm leaves
+        // short stereo baselines useful and a pan can still contribute a distinct view.
+        public bool RepeatsViewOf(SnapshotFrame previous)
+        {
+            return previous != null && !string.IsNullOrWhiteSpace(captureSessionId) &&
+                   captureSessionId == previous.captureSessionId && captureFrameIndex > previous.captureFrameIndex &&
+                   timestamp > previous.timestamp && imageWidth == previous.imageWidth && imageHeight == previous.imageHeight &&
+                   cameraIntrinsics.Equals(previous.cameraIntrinsics) &&
+                   Vector3.Distance(cameraPosition, previous.cameraPosition) < 0.02f &&
+                   Quaternion.Angle(cameraRotation, previous.cameraRotation) < 2f;
+        }
     }
 
     /// <summary>
@@ -50,10 +65,20 @@ namespace CompanionScan.Mapping
             {
                 return null;
             }
+            // Anonymous snapshots from the original local API can lack camera metadata.
+            // Only frames with capture session metadata are eligible for the keyframe hint.
+            if (!string.IsNullOrEmpty(capture.sessionId) &&
+                (!capture.HasValidGeometry || !double.IsFinite(capture.timestamp) || capture.frameIndex < 0 ||
+                 capture.imageWidth <= 0 || capture.imageHeight <= 0))
+            {
+                return null;
+            }
 
             var frame = new SnapshotFrame
             {
-                id = BuildId(),
+                id = BuildId(capture.sessionId),
+                captureSessionId = capture.sessionId,
+                captureFrameIndex = capture.frameIndex,
                 timestamp = capture.timestamp > 0 ? capture.timestamp : Time.timeAsDouble,
                 jpegBytes = capture.jpegBytes,
                 imageWidth = capture.imageWidth,
@@ -69,19 +94,35 @@ namespace CompanionScan.Mapping
 
             if (_frames.Count > Mathf.Max(1, maxFrames))
             {
-                // A pin found in the dropped snapshot still names it, and the export will not have it.
-                Debug.LogWarning($"[Snapshots] Dropping {_frames[0].id}: the store keeps the newest {Mathf.Max(1, maxFrames)} snapshots. " +
+                // Prefer the older frame in the first nearly identical pair to losing a distinct
+                // view. Never evict the just-added frame. Without a safe pair, keep FIFO semantics.
+                int drop = 0;
+                for (int i = 1; i < _frames.Count; i++)
+                {
+                    if (_frames[i].RepeatsViewOf(_frames[i - 1]))
+                    {
+                        drop = i - 1;
+                        break;
+                    }
+                }
+                string reason = drop == 0 ? $"the store keeps the newest {Mathf.Max(1, maxFrames)} snapshots"
+                                          : "a later snapshot covers the same view";
+                Debug.LogWarning($"[Snapshots] Dropping {_frames[drop].id}: {reason}. " +
                                  "Pins found in it name a snapshot the export will not have; export before the limit is reached.");
-                _frames.RemoveAt(0);
+                _frames.RemoveAt(drop);
             }
 
             return frame.id;
         }
 
-        private string BuildId()
+        private string BuildId(string sessionId)
         {
             _counter++;
-            return $"{idPrefix}_{_counter:0000}";
+            // A restarted app can export into the same space. A counter alone would replace an
+            // earlier session's JPEG and leave its pins pointing at the wrong image.
+            return Guid.TryParseExact(sessionId, "N", out var session)
+                ? $"{idPrefix}_{session:N}_{_counter:0000}"
+                : $"{idPrefix}_{_counter:0000}";
         }
 
         /// <summary>
