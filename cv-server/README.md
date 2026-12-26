@@ -44,14 +44,27 @@ Everything the image installs is pinned:
   `--no-build-isolation`, so their CUDA extensions compile against the image's
   torch instead of the newest torch on PyPI.
 - `transformers` 5.17.0, with `tokenizers`, `huggingface-hub`, `hf-xet` and
-  `safetensors` pinned beside it. It has no published advisories (every 4.x
-  release has some that are fixed only in 5.x) and is the last release that
-  needs nothing newer than torch 2.5.1: 5.18 adds a torch 2.6 call to its device
-  helper, 5.19 makes that call on import, and 5.20 and later require torch 2.6.
+  `safetensors` pinned beside it. The CUDA 12.1 image uses Torch 2.5.1.
+  A move to Transformers 5.25 or later requires a matching Torch upgrade
+  and verification of both native extensions.
   GroundingDINO's own BERT wrapper calls methods that transformers 5 removed,
   so the server gives GroundingDINO an equivalent text encoder
   (`app/gdino_text_encoder.py`). Florence-2 runs on transformers' own
   implementation, so no code from a model repository runs in the server.
+
+### Camera input and dependency review
+
+The image endpoints accept base64 JPEG frames. A missing field or unreadable
+frame returns 422 without echoing the request. A failed model returns a generic
+500 response. The streaming endpoint also rejects invalid frames and can receive
+the next one. See `tests/test_capture_boundary.py`.
+
+- Start this image through `entrypoint.sh` and the application’s own routes.
+  Do not expose the [Transformers serving CLI](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)
+  from this image. The pinned library still precedes its 5.25.0 fix.
+- Keep [Pillow ImageMath](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+  out of the capture path. The decoder limits input formats to JPEG and
+  converts to RGB. Recheck the Pillow pin when a patched version is published.
 
 ## Model Files
 

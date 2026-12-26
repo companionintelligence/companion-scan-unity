@@ -33,10 +33,10 @@ def _prepare_grounding_dino_input(image: Image.Image) -> Tuple[np.ndarray, "torc
 
 
 def run_grounded_sam2(request: SegmentRequest) -> SegmentResponse:
+    image = decode_base64_image(request.image, max_side=request.max_side)
     if predict is None:
         raise RuntimeError("GroundingDINO inference is not available.")
 
-    image = decode_base64_image(request.image, max_side=request.max_side)
     image_np, image_tensor = _prepare_grounding_dino_input(image)
     height, width = image_np.shape[:2]
 

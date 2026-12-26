@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from app import gltf_store
 from app.auth import BearerTokenMiddleware, require_configured_token
@@ -25,6 +28,15 @@ app.include_router(segment_router, prefix="/v1")
 app.include_router(florence_router, prefix="/v1")
 app.include_router(stream_router, prefix="/v1")
 app.include_router(gltf_router, prefix="/v1")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    # Validation details can include the entire camera image when another field is missing.
+    route = request.scope.get("route")
+    if getattr(route, "path", None) in {"/v1/detect", "/v1/detect/batch", "/v1/segment", "/v1/florence"}:
+        return JSONResponse(status_code=422, content={"detail": "Invalid capture request."})
+    return await request_validation_exception_handler(request, exc)
 
 
 @app.on_event("startup")

@@ -9,12 +9,12 @@ from app.utils.image_utils import decode_base64_image
 
 
 def run_florence2(request: FlorenceRequest) -> FlorenceResponse:
+    image = decode_base64_image(request.image, max_side=request.max_side)
     mm = ModelManager.get_instance()
     mm.load_florence2()
     if mm.florence_model is None or mm.florence_processor is None:
         raise RuntimeError("Florence-2 model is not loaded.")
 
-    image = decode_base64_image(request.image, max_side=request.max_side)
     inputs = mm.florence_processor(text=request.task + request.text_input, images=image, return_tensors="pt")
     inputs = {
         k: (v.to(mm.device, dtype=torch.float16) if k == "pixel_values" else v.to(mm.device))
