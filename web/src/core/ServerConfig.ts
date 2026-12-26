@@ -11,18 +11,25 @@ export class ServerConfig {
   private destination: { url: string } | null = null;
   private firstCapture: string | null = null;
 
+  private static safeBase(value: string): string | null {
+    try {
+      const url = new URL(value);
+      const local = ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname);
+      if ((url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
+          url.username || url.password || url.href.includes('?') || url.href.includes('#')) return null;
+      return url.href.replace(/\/$/, '');
+    } catch { return null; }
+  }
+
   /** Consent stays in memory and is tied to one normalized destination. A
    * different server cannot inherit any captures still in the scene. */
-  allowSending(allow: boolean): void {
+  allowSending(allow: boolean, selected = ''): void {
     this.destination = null;
     if (!allow) return;
-    const url = new URL(this.resolveBaseUrl());
-    const local = ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname);
-    if ((url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
-        url.username || url.password || url.search || url.hash) {
-      throw new Error('Use HTTPS without credentials or query parameters.');
+    const base = ServerConfig.safeBase(selected);
+    if (!base || base !== ServerConfig.safeBase(this.resolveBaseUrl())) {
+      throw new Error('Review the server address before allowing transfers.');
     }
-    const base = url.href.replace(/\/$/, '');
     if (this.firstCapture && this.firstCapture !== base) {
       throw new Error('Export locally and reload to start a scan on another server.');
     }
@@ -31,9 +38,8 @@ export class ServerConfig {
 
   captureDestination(): { url: string } | null {
     if (!this.destination) return null;
-    try {
-      if (new URL(this.resolveBaseUrl()).href.replace(/\/$/, '') !== this.destination.url) return null;
-    } catch { return null; }
+    const target = this.destination;
+    if (ServerConfig.safeBase(this.resolveBaseUrl()) !== target.url || target !== this.destination) return null;
     this.firstCapture = this.destination.url;
     return this.destination;
   }
@@ -66,18 +72,31 @@ export class ServerConfig {
 
   /** Returns the effective base URL, giving localStorage the highest priority. */
   resolveBaseUrl(): string {
-    const stored = localStorage.getItem(ServerConfig.LocalStorageKey);
-    if (stored && stored.trim()) return stored.trim();
+    try {
+      const stored = localStorage.getItem(ServerConfig.LocalStorageKey);
+      if (stored !== null) {
+        const base = ServerConfig.safeBase(stored);
+        if (base) return base;
+        // Older versions saved the text before checking for embedded credentials.
+        this.destination = null;
+        localStorage.removeItem(ServerConfig.LocalStorageKey);
+      }
+    } catch {
+      this.destination = null;
+    }
     return this.baseUrl;
   }
 
-  /** Persist a custom base URL override into localStorage. */
-  setBaseUrlOverride(url: string): void {
-    if (url.trim() !== this.resolveBaseUrl()) this.destination = null;
-    if (url && url.trim()) {
-      localStorage.setItem(ServerConfig.LocalStorageKey, url.trim());
-    } else {
-      localStorage.removeItem(ServerConfig.LocalStorageKey);
+  /** Validate before writing. Never substitute a previous address for rejected input. */
+  setBaseUrlOverride(value: string): void {
+    const base = ServerConfig.safeBase(value);
+    if (this.destination?.url !== base) this.destination = null;
+    if (!base) throw new Error('Use HTTPS without credentials, query parameters or fragments.');
+    try {
+      localStorage.setItem(ServerConfig.LocalStorageKey, base);
+    } catch {
+      this.destination = null;
+      throw new Error('Server settings could not be saved. Exports download locally.');
     }
   }
 }

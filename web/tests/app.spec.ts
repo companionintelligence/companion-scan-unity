@@ -180,3 +180,38 @@ test('the capture destination requires a fresh choice and never follows a redire
   await page.reload();
   await expect(consent).not.toBeChecked();
 })
+
+test('rejects sensitive server URLs before storage and clears legacy entries', async ({ page }) => {
+  const key = 'CompanionScan.ServerBaseUrl';
+  await page.addInitScript(k => localStorage.setItem(k, 'https://scan.example/?token=fixture'), key);
+  await startDesktop(page);
+  const address = page.getByLabel('CV Server Base URL');
+  const stored = () => page.evaluate(k => localStorage.getItem(k), key);
+  expect(await stored()).not.toContain('fixture');
+  await expect(address).not.toHaveValue(/fixture/);
+  await address.fill('https://scan.example');
+  await address.dispatchEvent('change');
+  for (const value of ['https://user:fixture@scan.example', 'https://scan.example/?token=fixture',
+    'https://scan.example/#fixture', 'not a server', '']) {
+    await address.fill(value);
+    await address.dispatchEvent('change');
+    expect(await stored()).toBe('https://scan.example');
+    await page.getByLabel(/Send camera frames/).click();
+    await expect(page.getByLabel(/Send camera frames/)).not.toBeChecked();
+    await expect(page.locator('#send-notice')).not.toContainText('fixture');
+  }
+});
+
+test('storage restrictions leave a local download available and sending off', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Storage disabled', 'SecurityError'); },
+    });
+  });
+  await startDesktop(page);
+  await page.getByLabel(/Send camera frames/).click();
+  await expect(page.getByLabel(/Send camera frames/)).not.toBeChecked();
+  const download = page.waitForEvent('download', { timeout: 10000 });
+  await page.getByRole('button', { name: /Export glTF/i }).click();
+  expect((await download).suggestedFilename()).toMatch(/^scan_\d+\.gltf$/);
+});

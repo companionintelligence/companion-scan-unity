@@ -8,7 +8,7 @@ import { ServerConfig } from './core/ServerConfig.js';
 import { XRScene } from './scene/XRScene.js';
 
 const xrScene = new XRScene();
-let config = new ServerConfig();
+const config = new ServerConfig();
 let initialised = false;
 
 // ── DOM references ────────────────────────────────────────────────────────────
@@ -30,8 +30,8 @@ window.addEventListener('pagehide', revokeSending);
 send.addEventListener('change', () => {
   if (!send.checked) return revokeSending();
   try {
-    readConfig();
-    config.allowSending(true);
+    if (!readConfig()) return;
+    config.allowSending(true, inputBaseUrl.value);
     notice.textContent = 'Sending to ' + config.resolveBaseUrl();
   } catch (error) {
     revokeSending();
@@ -43,18 +43,22 @@ const inputTextThresh = document.getElementById('input-text-thresh') as HTMLInpu
 const fileInputMapping = document.getElementById('input-mapping-file') as HTMLInputElement;
 
 // ── Settings initialisation ───────────────────────────────────────────────────
-function readConfig(): ServerConfig {
-  const baseUrl = inputBaseUrl.value.trim() || config.resolveBaseUrl();
+function readConfig(): boolean {
   const parsedBoxThreshold = parseFloat(inputBoxThresh.value);
   const boxThreshold = Number.isNaN(parsedBoxThreshold) ? 0.35 : parsedBoxThreshold;
   const parsedTextThreshold = parseFloat(inputTextThresh.value);
   const textThreshold = Number.isNaN(parsedTextThreshold) ? 0.25 : parsedTextThreshold;
 
-  config.baseUrl = baseUrl;
   config.boxThreshold = boxThreshold;
   config.textThreshold = textThreshold;
-  config.setBaseUrlOverride(baseUrl);
-  return config;
+  try {
+    config.setBaseUrlOverride(inputBaseUrl.value.trim());
+    return true;
+  } catch (error) {
+    revokeSending();
+    notice.textContent = error instanceof Error ? error.message : 'Check the server address.';
+    return false;
+  }
 }
 
 // Pre-fill inputs from stored config
@@ -68,7 +72,7 @@ window.addEventListener('DOMContentLoaded', () => {
 // ── Scene initialisation (lazy, triggered on first launch) ───────────────────
 async function ensureInitialised(): Promise<void> {
   if (initialised) return;
-  config = readConfig();
+  readConfig();
   try {
     await xrScene.init(canvasContainer, config);
     wireButtons();
@@ -140,13 +144,7 @@ function wireButtons(): void {
   });
 
   // Settings inputs update config in real time
-  inputBaseUrl.addEventListener('change', () => {
-    config = readConfig();
-  });
-  inputBoxThresh.addEventListener('change', () => {
-    config = readConfig();
-  });
-  inputTextThresh.addEventListener('change', () => {
-    config = readConfig();
-  });
+  inputBaseUrl.addEventListener('change', readConfig);
+  inputBoxThresh.addEventListener('change', readConfig);
+  inputTextThresh.addEventListener('change', readConfig);
 }

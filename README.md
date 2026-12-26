@@ -201,6 +201,8 @@ Use Unity `6000.6.9f1`, the editor version pinned in
 2. **Point the app at your CV server**
    - On the headset: the settings panel opens on first run (and with the left
      **Menu** button). Enter the server's HTTPS URL and its API token there.
+     The token stays in memory for that server. Enter it again after restarting
+     the app or changing the destination. The app clears older saved tokens.
    - In the Editor: set the `CompanionScan_SERVER_URL` and
      `CompanionScan_API_TOKEN` environment variables before starting Unity.
    - Leave `baseUrl` empty in `Assets/CompanionScan/Resources/ServerConfig.asset`:
@@ -264,7 +266,9 @@ instructions, see [web/README.md](web/README.md).
 - Saves the export in the app's storage on the headset. `GltfSyncClient` can
   upload it to `POST /v1/gltf` (`SpatialMapExporter.uploadAfterExport`), but
   the shipped Quest scene leaves upload off and has no sync client, so the Quest
-  app uploads nothing. The web client uploads its exports.
+  app does not upload exports. The web client downloads exports locally unless
+  you allow sending to the selected server for this session. Editing the URL
+  turns sending off. If browser storage is blocked, local export still works.
 
 ## Testing
 
