@@ -9,8 +9,8 @@ name: Unity Tests
 #   schedule:
 #     - cron: "0 4 * * *"
 # <<< ci-local:gated
-# Pull requests run the unit tests again: they use the self-hosted GPU runner,
-# so they cost no GitHub-hosted minutes. Integration tests need a live
+# The launcher checks use a standard Windows runner in this public repository.
+# Unity still requires the self-hosted GPU. Integration tests need a live
 # cv-server on the runner host and stay manual.
 on:
   pull_request:
@@ -20,6 +20,8 @@ on:
       - 'Packages/**'
       - 'ProjectSettings/**'
       - 'test/**'
+      - '.github/scripts/run-unity-tests.ps1'
+      - '.github/scripts/tests/test-run-unity-tests.ps1'
       - '.github/workflows/unity-tests.yml'
   workflow_dispatch:
 
@@ -31,10 +33,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  launcher-tests:
+    name: Native launcher checks (PowerShell only)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test command arguments and report checks without a Unity installation
+        shell: pwsh
+        run: ./.github/scripts/tests/test-run-unity-tests.ps1
+
   unit-tests:
     name: EditMode and PlayMode (unit)
-    # Pull requests from forks never reach the self-hosted runner (they would
-    # not receive the Unity licence secrets either).
+    # Pull requests from forks never reach the self-hosted runner.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, windows, x64, gpu]
     outputs:
@@ -77,31 +93,25 @@ jobs:
           }
           if ($stale -eq 0) { Write-Host "README.md and docs/ match Unity $env:UNITY_VERSION" }
 
-      - name: Unity Test Runner
-        uses: game-ci/unity-test-runner@32e57712352b500e17974b245a6dce9e11a73213 # v4.4.0
-        env:
-          # game-ci/cli activates Unity from these: email and password alone for a Personal
-          # licence, plus the serial for a paid seat. UNITY_LICENSE is deliberately not passed.
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-          CompanionScan_TEST_ARTIFACTS: ${{ github.workspace }}/artifacts
-        with:
-          # The game-ci/cli release this action downloads and runs; pinned for reproducible runs.
-          cliVersion: v0.1.72
-          unityVersion: ${{ steps.unity.outputs.version }}
-          projectPath: .
-          testMode: all
-          artifactsPath: artifacts
+      - name: Run the installed Windows editor on the runner GPU
+        id: native
+        shell: pwsh
+        run: |
+          $artifacts = Join-Path $env:RUNNER_TEMP "unity-$([Guid]::NewGuid())"
+          "artifacts=$artifacts" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          ./.github/scripts/run-unity-tests.ps1 -ArtifactsPath $artifacts
 
       - name: Upload Test Artifacts
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.native.outputs.artifacts != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           retention-days: 7
           name: unity-test-artifacts
-          path: artifacts
-          if-no-files-found: warn
+          # Raw editor logs can contain local machine and licensing details.
+          path: |
+            ${{ steps.native.outputs.artifacts }}/*.xml
+            ${{ steps.native.outputs.artifacts }}/*.png
+          if-no-files-found: error
 
   integration-tests:
     name: CV Server Integration

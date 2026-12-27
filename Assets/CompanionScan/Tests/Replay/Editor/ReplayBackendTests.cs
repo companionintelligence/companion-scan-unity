@@ -327,6 +327,26 @@ namespace CompanionScan.Replay.Tests
             Assert.Throws<System.FormatException>(() => ScanRecording.FromJson("{\"frames\": []}"));
         }
 
+        [TestCase("[0,0,0,1,1,0,0,0,1,0,0,0]")]
+        [TestCase("[0,0,0,0]")]
+        [TestCase("[0,0,0,2]")]
+        [TestCase("null")]
+        public void AReplayCameraRequiresAnExplicitUnitQuaternion(string rotation)
+        {
+            var json = "{'version':1,'frames':[{'position':[1,2,3],'rotation':" + rotation + "}]}";
+            Assert.Throws<System.FormatException>(() => ScanRecording.FromJson(json));
+        }
+
+        [Test]
+        public void ReplayRefusesAnOffImagePrincipalPoint_ButAllowsUnknownCalibration()
+        {
+            var room = SyntheticRoom.Build(0f);
+            room.frames[0].intrinsics.m02 = SyntheticRoom.ImageWidth;
+            Assert.Throws<System.FormatException>(() => ScanRecording.FromJson(room.ToJson()));
+            room.frames[0].intrinsics = Matrix4x4.zero;
+            Assert.AreEqual(1, ScanRecording.FromJson(room.ToJson()).frames.Count);
+        }
+
         // ---- the rig ----
 
         [Test]

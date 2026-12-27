@@ -114,30 +114,59 @@ namespace CompanionScan.Replay
             };
         }
 
+        private static bool IsNumber(JToken value)
+        {
+            return value?.Type == JTokenType.Float || value?.Type == JTokenType.Integer;
+        }
+
         private static ReplayFrame FrameFromJson(JObject token)
         {
+            // These are separate Unity position and XYZW arrays, never packed camera matrices.
+            if (!(token["position"] is JArray position) || position.Count != 3 ||
+                !(token["rotation"] is JArray rotation) || rotation.Count != 4 ||
+                !IsNumber(position[0]) || !IsNumber(position[1]) || !IsNumber(position[2]) ||
+                !IsNumber(rotation[0]) || !IsNumber(rotation[1]) || !IsNumber(rotation[2]) || !IsNumber(rotation[3]))
+            {
+                throw new FormatException("A replay frame needs a position and an XYZW quaternion.");
+            }
             var intrinsics = Matrix4x4.zero;
             var k = (JObject)token["intrinsics"];
             if (k != null)
             {
-                intrinsics.m00 = (float?)k["fx"] ?? 0f;
-                intrinsics.m11 = (float?)k["fy"] ?? 0f;
-                intrinsics.m02 = (float?)k["cx"] ?? 0f;
-                intrinsics.m12 = (float?)k["cy"] ?? 0f;
+                if (!IsNumber(k["fx"]) || !IsNumber(k["fy"]) || !IsNumber(k["cx"]) || !IsNumber(k["cy"]))
+                {
+                    throw new FormatException("A replay lens needs both focal lengths and the principal point.");
+                }
+                intrinsics.m00 = (float)k["fx"];
+                intrinsics.m11 = (float)k["fy"];
+                intrinsics.m02 = (float)k["cx"];
+                intrinsics.m12 = (float)k["cy"];
                 intrinsics.m22 = 1f;
             }
 
-            var rotation = (JArray)token["rotation"];
+            var capture = new CaptureFrame
+            {
+                timestamp = (double?)token["timestamp"] ?? 0.0,
+                imageWidth = (int?)token["width"] ?? 0,
+                imageHeight = (int?)token["height"] ?? 0,
+                cameraPose = new Pose(Vector3From(position),
+                    new Quaternion((float)rotation[0], (float)rotation[1], (float)rotation[2], (float)rotation[3])),
+                cameraIntrinsics = intrinsics
+            };
+            if (!capture.HasValidGeometry || !double.IsFinite(capture.timestamp) ||
+                capture.imageWidth < 0 || capture.imageHeight < 0)
+            {
+                throw new FormatException("Invalid replay camera geometry or timestamp.");
+            }
             var base64 = (string)token["jpeg_base64"];
             return new ReplayFrame
             {
                 id = (string)token["id"],
-                timestamp = (double?)token["timestamp"] ?? 0.0,
-                width = (int?)token["width"] ?? 0,
-                height = (int?)token["height"] ?? 0,
+                timestamp = capture.timestamp,
+                width = capture.imageWidth,
+                height = capture.imageHeight,
                 jpeg = string.IsNullOrEmpty(base64) ? null : Convert.FromBase64String(base64),
-                pose = new Pose(Vector3From((JArray)token["position"]),
-                    rotation == null ? Quaternion.identity : new Quaternion((float)rotation[0], (float)rotation[1], (float)rotation[2], (float)rotation[3])),
+                pose = capture.cameraPose,
                 intrinsics = intrinsics
             };
         }

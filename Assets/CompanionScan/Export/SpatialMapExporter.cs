@@ -62,7 +62,7 @@ namespace CompanionScan.Export
         public async void ExportAndSync()
         {
             var result = await ExportInternalAsync(captureMetaScene, true);
-            if (uploadAfterExport && syncClient != null)
+            if (uploadAfterExport && syncClient != null && !string.IsNullOrEmpty(result.gltfPath))
             {
                 await syncClient.UploadAsync(result.gltfPath, result.binPath, result.extras);
             }
@@ -100,10 +100,43 @@ namespace CompanionScan.Export
             var floorObject = CreateFloorMesh(root);
             var sceneMeshObjects = CreateSceneMeshes(root);
 
-            var snapshotExtras = BuildSnapshotExtras(outputDir);
-            var existingExtras = ReadExistingExtras(Path.Combine(outputDir, exportName + ".gltf"));
+            try
+            {
+                var gltfPath = Path.Combine(outputDir, exportName + ".gltf");
+                var binPath = Path.Combine(outputDir, exportName + ".bin");
+                var existingExtras = ReadExistingExtras(gltfPath);
+                var snapshotExtras = BuildSnapshotExtras(outputDir);
+                var extras = MergeExtras(existingExtras, BuildExtras(root, metaSnapshot, snapshotExtras, spaceId));
+                if (!TryExportGltf(root, outputDir, exportName) || !File.Exists(gltfPath))
+                {
+                    return default;
+                }
 
-            if (!TryExportGltf(root, outputDir, exportName))
+                if (writeExtras)
+                {
+                    GltfExtrasWriter.WriteExtras(gltfPath, extras);
+                }
+
+                // The local save is synchronous after the scene read. Keep the original frames
+                // available for retry until the sidecars, glTF and requested extras all succeed.
+                if (snapshotExtras != null)
+                {
+                    snapshotStore.Clear();
+                }
+                Debug.Log($"glTF export complete: {gltfPath}");
+                return new ExportResult
+                {
+                    gltfPath = gltfPath,
+                    binPath = binPath,
+                    extras = returnExtras ? extras : null
+                };
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is Newtonsoft.Json.JsonException)
+            {
+                Debug.LogError($"[Export] Local save failed. Snapshots remain available for retry. {ex.Message}");
+                return default;
+            }
+            finally
             {
                 if (floorObject != null)
                 {
@@ -119,46 +152,7 @@ namespace CompanionScan.Export
                         }
                     }
                 }
-                return new ExportResult
-                {
-                    gltfPath = string.Empty,
-                    binPath = string.Empty,
-                    extras = returnExtras ? BuildExtras(root, metaSnapshot, snapshotExtras, spaceId) : null
-                };
             }
-
-            var gltfPath = Path.Combine(outputDir, exportName + ".gltf");
-            var binPath = Path.Combine(outputDir, exportName + ".bin");
-            var extras = BuildExtras(root, metaSnapshot, snapshotExtras, spaceId);
-            extras = MergeExtras(existingExtras, extras);
-            if (writeExtras)
-            {
-                GltfExtrasWriter.WriteExtras(gltfPath, extras);
-            }
-
-            if (floorObject != null)
-            {
-                Destroy(floorObject);
-            }
-
-            if (sceneMeshObjects != null)
-            {
-                for (int i = 0; i < sceneMeshObjects.Count; i++)
-                {
-                    if (sceneMeshObjects[i] != null)
-                    {
-                        Destroy(sceneMeshObjects[i]);
-                    }
-                }
-            }
-
-            Debug.Log($"glTF export complete: {gltfPath}");
-            return new ExportResult
-            {
-                gltfPath = gltfPath,
-                binPath = binPath,
-                extras = returnExtras ? extras : null
-            };
         }
 
         private GameObject CreateFloorMesh(Transform root)
@@ -322,8 +316,8 @@ namespace CompanionScan.Export
                 return null;
             }
 
-            var frames = snapshotStore.ConsumeFrames();
-            if (frames == null || frames.Count == 0)
+            var frames = snapshotStore.Frames;
+            if (frames.Count == 0)
             {
                 return null;
             }
@@ -332,15 +326,22 @@ namespace CompanionScan.Export
             Directory.CreateDirectory(snapshotDir);
 
             var array = new JArray();
+            SnapshotFrame lastKeyframe = null;
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < frames.Count; i++)
             {
                 var frame = frames[i];
                 if (frame == null || frame.jpegBytes == null || frame.jpegBytes.Length == 0)
                 {
-                    continue;
+                    throw new IOException("A snapshot has no image.");
                 }
 
                 string fileId = string.IsNullOrWhiteSpace(frame.id) ? $"snap_{i:0000}" : frame.id;
+                if (fileId.Contains("/") || fileId.Contains("\\") || fileId.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    !ids.Add(fileId))
+                {
+                    throw new IOException("A snapshot has an invalid or duplicate id.");
+                }
                 string fileName = fileId + ".jpg";
                 string filePath = Path.Combine(snapshotDir, fileName);
                 File.WriteAllBytes(filePath, frame.jpegBytes);
@@ -368,6 +369,25 @@ namespace CompanionScan.Export
                         frame.cameraIntrinsics.m30, frame.cameraIntrinsics.m31, frame.cameraIntrinsics.m32, frame.cameraIntrinsics.m33)
                 };
 
+                if (!string.IsNullOrEmpty(frame.captureSessionId))
+                {
+                    // Keep every sidecar for pin references. This hint selects a subset for
+                    // downstream matching, comparing with the last selected view so motion accumulates.
+                    bool select = i == 0 || !frame.RepeatsViewOf(lastKeyframe) ||
+                                  frame.timestamp <= frames[i - 1].timestamp ||
+                                  frame.captureFrameIndex <= frames[i - 1].captureFrameIndex;
+                    entry["capture_session_id"] = frame.captureSessionId;
+                    entry["capture_frame_index"] = frame.captureFrameIndex;
+                    entry["keyframe"] = select;
+                    if (select)
+                    {
+                        lastKeyframe = frame;
+                    }
+                }
+                else
+                {
+                    lastKeyframe = null;
+                }
                 array.Add(entry);
             }
 

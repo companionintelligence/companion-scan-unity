@@ -40,6 +40,37 @@ namespace CompanionScan.Mapping
             return focalLength > MinFocalLengthPixels && !float.IsInfinity(focalLength);
         }
 
+        /// <summary>Validate the pose and the lens together before using a frame for geometry.
+        /// Quest and desktop webcams can explicitly report an unknown lens. They still have a usable pose.</summary>
+        public bool HasValidGeometry
+        {
+            get
+            {
+                var q = cameraPose.rotation;
+                var normSquared = Quaternion.Dot(q, q);
+                if (!float.IsFinite(cameraPose.position.sqrMagnitude) || !float.IsFinite(normSquared) ||
+                    Mathf.Abs(normSquared - 1f) > 0.002f)
+                {
+                    return false;
+                }
+
+                var k = cameraIntrinsics;
+                // The camera contract is a pinhole with no skew. Matrix padding may be zero or identity.
+                if (k.m01 != 0 || k.m03 != 0 || k.m10 != 0 || k.m13 != 0 ||
+                    k.m20 != 0 || k.m21 != 0 || k.m23 != 0 || k.m30 != 0 || k.m31 != 0 || k.m32 != 0 ||
+                    (k.m22 != 0 && k.m22 != 1) || (k.m33 != 0 && k.m33 != 1))
+                {
+                    return false;
+                }
+                if ((k.m00 == 0 || k.m00 == 1) && k.m11 == k.m00 && k.m02 == 0 && k.m12 == 0)
+                {
+                    return true;
+                }
+                return HasIntrinsics && imageWidth > 0 && imageHeight > 0 &&
+                       k.m02 >= 0 && k.m02 < imageWidth && k.m12 >= 0 && k.m12 < imageHeight;
+            }
+        }
+
         public static CaptureFrame Create(byte[] bytes, int width, int height, Pose pose, Matrix4x4 intrinsics)
         {
             return new CaptureFrame

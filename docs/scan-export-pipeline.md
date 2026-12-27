@@ -16,6 +16,11 @@ see [`web/README.md`](../web/README.md).
   - width/height
   - camera pose
   - camera intrinsics
+- The pipeline verifies that the JPEG decodes and agrees with any supplied dimensions before
+  sending it for detection. Camera poses use a finite Unity position and a unit XYZW quaternion.
+  Pixel intrinsics require finite focal lengths above one pixel and a principal point inside the
+  image. The zero and identity lens placeholders retain pose-only capture on uncalibrated devices.
+  A pose-only view needs its own calibration before use for metric depth.
 
 ### Step 2: CV Server Processing
 
@@ -60,6 +65,22 @@ see [`web/README.md`](../web/README.md).
   scan's.
 - `meta_scene` includes all Scene Model anchor data.
 - `snapshots` include JPEG paths and frustum metadata.
+
+### Choosing views for reconstruction
+
+New session snapshots also carry `capture_session_id`, `capture_frame_index` and a `keyframe` flag.
+Use the flag as a first pass for image matching. The first view is selected. Moving at least 2 cm
+or turning at least 2 degrees from the last selected view selects another. A new session, lens,
+resolution or loss of ordering starts a new selection. These are view diversity hints. Check
+actual overlap, parallax, calibration and tracking continuity before attempting reconstruction.
+Older snapshots may lack these fields. Keep the full ID as an opaque reference for pins.
+
+The in-memory limit remains 50 snapshots by default. At capacity, the store prefers dropping the
+earlier of two successive nearly identical views. If there is no such pair, the oldest goes.
+Save before the limit to retain every photo. All retained photos are exported, including those
+with `keyframe` set to false. Session GUIDs in snapshot IDs prevent a fresh session in the same
+space from reusing the previous session's filenames. A failed local write keeps the queued
+snapshots in memory for another attempt. They cannot survive closing the app without a save.
 
 ### Step 4: Upload
 
